@@ -71,6 +71,9 @@ export const id = {
     tampilan: 'Tampilan', grafis: { auto: 'Otomatis', indah: '3D penuh', ringan: '3D ringan', '2d': '2D, paling hemat' },
     privasi: 'Bintang dan jawaban anak hanya tersimpan di perangkat ini, tidak dikirim ke mana pun.', pasang: 'Pasang di layar utama', hapus: 'Hapus semua kemajuan', yakin: 'Yakin? Pencet sekali lagi', terhapus: 'Kemajuan sudah dihapus.', gagal: 'Halaman belum bisa dibuka. Cek internet, lalu coba lagi.'
   },
+  gambar: { menang: 'MENANG!', izin: 'Izin', kode: 'Kode', kk: 'KARTU KELUARGA' },
   suara: { tidakBisa: 'Perangkat ini tidak bisa membacakan cerita.', tidakAda: 'Perangkat ini belum punya suara bahasa Indonesia.' }
 };
 export type Kamus = typeof id;
+/** Terjemahan satu soal. Balon yang tidak ditulis memakai balon aslinya. */
+export interface IsiSoal { cerita: string; tanya: string; alasan: string; balon?: string }

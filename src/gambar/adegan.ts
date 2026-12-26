@@ -1,5 +1,5 @@
 // Gambar soal, dirakit dari satu tokoh di kiri dan satu benda di kanan (SVG 400 x 168).
-import { isiSoal } from '../bahasa';
+import { isiSoal, t } from '../bahasa';
 import { soal, type IdSoal } from '../data/soal';
 
 const T = '#17304f';
@@ -17,7 +17,7 @@ const KIRI = {
   ayah: () => orang(82, 84, '#c98f62', '#17120f', '#7a5a2e', 1.2) + `<path d="M66 102q16-9 32 0-8 5-16 1-8 4-16-1z" fill="#17120f"/>` + anak(166, 108, .92),
   asing: () => `<g transform="translate(118 92) scale(1.12)"><path d="M-40 74c0-34 14-46 40-46s40 12 40 46z" fill="#5f4a96"/><circle r="33" fill="#7a63b8"/><text y="15" font-size="44" font-weight="800" text-anchor="middle" fill="#fff">?</text></g>`
 };
-const tulis = (y: number, s: number, t: string, f = T, x = 0) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="middle" fill="${f}">${t}</text>`;
+const tulis = (y: number, s: number, isi: string, f = T, x = 0) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="800" text-anchor="middle" fill="${f}">${isi}</text>`;
 const hp = (isi: string, f = '#e9f7ff') => `<rect x="-43" y="-70" width="86" height="140" rx="13" fill="${T}"/><rect x="-36" y="-59" width="72" height="116" rx="5" fill="${f}"/>${isi}`;
 const koin1 = (x: number, y: number, r: number) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#e59a00"/><circle cx="${x}" cy="${y - 3}" r="${r}" fill="#ffd23f"/><circle cx="${x}" cy="${y - 3}" r="${r * .6}" fill="none" stroke="#e59a00" stroke-width="3"/>`;
 const btn = (y: number, w: number, t: string, f: string) => `<rect x="${-w / 2}" y="${y}" width="${w}" height="26" rx="10" fill="${f}"/>${tulis(y + 18, 15, t, '#fff')}`;
@@ -39,7 +39,7 @@ const BENDA = {
   baju: () => `<path d="M-46-42h92l34 26-20 26-16-10v68h-88V0l-16 10-20-26z" fill="#1b8a3c"/><path d="m-30-40 9-22 14 18L0-66l7 22 14-18 9 22z" fill="#4cb944"/><circle cy="14" r="19" fill="#ffd23f"/>${tulis(22, 22, 'N')}`,
   tautan: () => hp(`${koin1(0, -26, 19)}${btn(6, 60, 'KLIK!', '#d3312f')}<path d="m18 26 6 26 6-9 10-2z" fill="${T}"/>`),
   koin: () => `<ellipse cx="0" cy="56" rx="60" ry="11" fill="#0002"/><path d="M-50-8c0-24 24-34 50-34s50 10 50 34c0 40-14 64-50 64s-50-24-50-64z" fill="#ff8fa8"/><circle cx="42" cy="2" r="13" fill="#e8607f"/><path d="M-14-36h28" stroke="${T}" stroke-width="6" stroke-linecap="round"/><circle cx="16" cy="-12" r="4" fill="${T}"/><path d="M-28 54v10M28 54v10" stroke="#e8607f" stroke-width="13" stroke-linecap="round"/>${koin1(0, -54, 15)}`,
-  iklan: () => hp(`${tulis(-32, 14.5, 'MENANG!', '#d3312f')}<path d="m0-26 7 15 16 2-12 11 3 16L0 10l-14 8 3-16-12-11 16-2z" fill="#ffd23f"/><rect x="-28" y="26" width="56" height="20" rx="6" fill="#fff" stroke="${T}" stroke-width="3"/>`, '#ffe9a6'),
+  iklan: () => hp(`${tulis(-32, 14.5, t.gambar.menang, '#d3312f')}<path d="m0-26 7 15 16 2-12 11 3 16L0 10l-14 8 3-16-12-11 16-2z" fill="#ffd23f"/><rect x="-28" y="26" width="56" height="20" rx="6" fill="#fff" stroke="${T}" stroke-width="3"/>`, '#ffe9a6'),
   bayar: () => hp(`${tulis(-24, 14, 'Rp150.000')}${koin1(0, -2, 13)}${btn(22, 56, 'BELI', '#d3312f')}`),
   kartu: () => `<g transform="rotate(-8)"><rect x="-70" y="-44" width="140" height="88" rx="12" fill="#2b7bd6"/><path d="M-70-24H70v18H-70z" fill="${T}"/><rect x="-54" y="8" width="24" height="18" rx="4" fill="#ffd23f"/><path d="M-16 16h66M-54 34h40" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`,
   toko: () => `<path d="M-52-16H52l8 82H-60z" fill="#1b8a3c"/><path d="M-26-10v-16a26 26 0 0 1 52 0v16" stroke="${T}" stroke-width="9" fill="none"/><path d="M0 4v32m-15-13L0 38l15-15" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -48,10 +48,10 @@ const BENDA = {
   bulan: () => `<rect x="-74" y="-66" width="148" height="134" rx="18" fill="#26315f"/><path d="M10-44a42 42 0 1 0 30 62A36 36 0 0 1 10-44z" fill="#ffd23f"/><g fill="#fff"><circle cx="44" cy="-34" r="4"/><circle cx="54" cy="-8" r="3"/><circle cx="-52" cy="-44" r="3"/></g>${tulis(58, 20, '23.00', '#fff', 34)}`,
   seram: () => `<rect x="-74" y="-54" width="148" height="100" rx="12" fill="${T}"/><rect x="-64" y="-44" width="128" height="80" rx="6" fill="#4a2f6b"/><path d="M-26 32V-6a26 26 0 0 1 52 0v38l-13-9-13 9-13-9z" fill="#fff"/><circle cx="-9" cy="-4" r="5" fill="${T}"/><circle cx="9" cy="-4" r="5" fill="${T}"/><ellipse cy="12" rx="6" ry="7" fill="${T}"/><path d="M-26 62h52" stroke="${T}" stroke-width="12" stroke-linecap="round"/>`,
   jalan: () => `<path d="M-90 40H90v30H-90z" fill="#5a6675"/><path d="M-70 44h16v24h-16zM-40 44h16v24h-16zM-10 44H6v24h-16zM20 44h16v24H20zM50 44h16v24H50z" fill="#fff"/><path d="M-54 24c0-14 8-18 20-20l14-22h46l18 22c16 2 22 8 22 20v14H-54z" fill="#d3312f"/><path d="M-10-10h18v14h-28zM16-10h8l12 14H16z" fill="#cfeefc"/><circle cx="-24" cy="38" r="13" fill="${T}"/><circle cx="36" cy="38" r="13" fill="${T}"/><circle cx="60" cy="22" r="5" fill="#ffd23f"/>`,
-  izin: () => hp(`${tulis(-34, 15, 'Izin')}${saklar(-16, true)}${saklar(6, true)}${saklar(28, false)}`),
+  izin: () => hp(`${tulis(-34, 15, t.gambar.izin)}${saklar(-16, true)}${saklar(6, true)}${saklar(28, false)}`),
   makan: () => `<ellipse cy="26" rx="70" ry="30" fill="#b9c5d3"/><ellipse cy="20" rx="70" ry="30" fill="#fff"/><path d="M-36 14c0-34 72-34 72 0 0 14-72 14-72 0z" fill="#ffe9a6"/><circle cx="-26" cy="20" r="11" fill="#1b8a3c"/><ellipse cx="24" cy="20" rx="17" ry="10" fill="#c9702b"/><path d="M-14-34q-8-10 0-18t0-16M14-34q-8-10 0-18t0-16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`,
-  kode: () => hp(`${tulis(-32, 14, 'Kode')}<rect x="-32" y="-20" width="64" height="30" rx="7" fill="#fff" stroke="#d3312f" stroke-width="3"/>${tulis(2, 19, '48 21')}${tulis(38, 24, '!', '#d3312f')}`),
-  dok: () => `<rect x="-68" y="-50" width="136" height="104" rx="8" fill="#fff"/><path d="M-68-42a8 8 0 0 1 8-8H60a8 8 0 0 1 8 8v16H-68z" fill="#2b7bd6"/>${tulis(-32, 13, 'KARTU KELUARGA', '#fff')}<path d="M-52-6H52M-52 14H52M-52 34H10M-18-14v54M20-14v54" stroke="#b9c5d3" stroke-width="5"/>`,
+  kode: () => hp(`${tulis(-32, 14, t.gambar.kode)}<rect x="-32" y="-20" width="64" height="30" rx="7" fill="#fff" stroke="#d3312f" stroke-width="3"/>${tulis(2, 19, '48 21')}${tulis(38, 24, '!', '#d3312f')}`),
+  dok: () => `<rect x="-68" y="-50" width="136" height="104" rx="8" fill="#fff"/><path d="M-68-42a8 8 0 0 1 8-8H60a8 8 0 0 1 8 8v16H-68z" fill="#2b7bd6"/>${tulis(-32, 13, t.gambar.kk, '#fff')}<path d="M-52-6H52M-52 14H52M-52 34H10M-18-14v54M20-14v54" stroke="#b9c5d3" stroke-width="5"/>`,
   tugas: () => `<path d="M0-38C-20-54-50-54-72-46v96c22-8 52-8 72 8 20-16 50-16 72-8v-96c-22-8-52-8-72 8z" fill="#fff"/><path d="M0-38v96" stroke="#b9c5d3" stroke-width="5"/><path d="M-56-22q20-5 40 2M-56 0q20-5 40 2M-56 22q20-5 40 2" stroke="#9fcbe2" stroke-width="6" fill="none" stroke-linecap="round"/><path d="m22 0 12 14L58-16" stroke="#1b8a3c" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 };
 

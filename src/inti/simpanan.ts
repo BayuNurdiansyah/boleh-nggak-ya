@@ -2,7 +2,7 @@
 import { adaPulau, type IdPulau } from '../data/pulau';
 import { adaSoal, type IdSoal } from '../data/soal';
 import { adaBarang, BARANG, type Dandanan, type Jenis } from '../data/lemari';
-import type { KodeBahasa } from '../bahasa';
+import { adaBahasa, type KodeBahasa } from '../bahasa';
 
 export type Grafis = 'auto' | 'indah' | 'ringan' | '2d';
 
@@ -48,7 +48,7 @@ export function rapikan(mentah: unknown): Kemajuan {
   k.bacakan = (d.bacakan ?? d.auto) === true;
   k.bunyi = d.bunyi !== false;
   if (GRAFIS.includes(d.grafis as Grafis)) k.grafis = d.grafis as Grafis;
-  if (d.bahasa === 'jv') k.bahasa = 'jv';
+  if (adaBahasa(d.bahasa)) k.bahasa = d.bahasa;
   for (const [j, b] of Object.entries(objek(d.dandanan))) if (adaBarang(b) && BARANG[b].jenis === j) k.dandanan[j as Jenis] = b;
   return k;
 }

@@ -112,7 +112,8 @@ export class Aplikasi {
     const n = totalBintang(this.data);
     if (!terbukaBarang(b, n)) { efek.salah(); catatan(t.lemari.kurang(BARANG[b].butuh - n)); return; }
     this.ubah({ dandanan: gantiDandanan(this.data.dandanan, b) }); panggung.dandani(this.data.dandanan);
-    efek.benar(); panggung.suasana('senang'); segarkanLemari(this); satu(`[data-barang=${b}]`)?.focus({ preventScroll: true });
+    if (this.data.dandanan[BARANG[b].jenis] === b) efek.benar(); // melepas barang tidak berbunyi
+    panggung.suasana('senang'); segarkanLemari(this); satu(`[data-barang=${b}]`)?.focus({ preventScroll: true });
   }
   private async gantiBahasa(b: KodeBahasa): Promise<void> {
     if (b === this.data.bahasa) return;

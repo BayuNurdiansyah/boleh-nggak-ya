@@ -1,17 +1,22 @@
-// Bahasa yang sedang dipakai. Bahasa Jawa diunduh hanya saat dipilih.
+// Bahasa yang sedang dipakai. Selain bahasa Indonesia, kamusnya diunduh hanya saat dipilih.
 import { soal, type IdSoal } from '../data/soal';
-import { id, type Kamus } from './id';
-import type { IsiSoal } from './jv';
+import { id, type IsiSoal, type Kamus } from './id';
 
-export type KodeBahasa = 'id' | 'jv';
-export const BAHASA: [KodeBahasa, string][] = [['id', 'Indonesia'], ['jv', 'Jawa']];
+type Terjemahan = { kamus: Kamus; soal: Record<IdSoal, IsiSoal> };
+const TERJEMAHAN = {
+  jv: async (): Promise<Terjemahan> => { const m = await import('./jv'); return { kamus: m.jv, soal: m.SOAL_JV }; },
+  en: async (): Promise<Terjemahan> => { const m = await import('./en'); return { kamus: m.en, soal: m.SOAL_EN }; }
+};
+export type KodeBahasa = 'id' | keyof typeof TERJEMAHAN;
+export const BAHASA: [KodeBahasa, string][] = [['id', 'Indonesia'], ['jv', 'Jawa'], ['en', 'English']];
+export const adaBahasa = (x: unknown): x is KodeBahasa => BAHASA.some(([b]) => b === x);
 
 /** Kamus aktif. Nilainya berganti sendiri di semua modul yang mengimpornya. */
 export let t: Kamus = id;
 let isi: Record<IdSoal, IsiSoal> | null = null;
 
 export async function setBahasa(b: KodeBahasa): Promise<void> {
-  if (b === 'jv') { const m = await import('./jv'); t = m.jv; isi = m.SOAL_JV; } else { t = id; isi = null; }
+  if (b === 'id') { t = id; isi = null; } else { const m = await TERJEMAHAN[b](); t = m.kamus; isi = m.soal; }
   if (typeof document !== 'undefined') { document.documentElement.lang = b; document.title = t.judul; }
 }
 export function isiSoal(i: IdSoal): IsiSoal {
