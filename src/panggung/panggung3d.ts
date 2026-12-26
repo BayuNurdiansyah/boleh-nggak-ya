@@ -4,6 +4,8 @@ import { bola, hash, panggang } from './adonan';
 import type { Gerak, Panggung } from './gerak';
 import { letak, SUDUT, TEMPAT, type Tempat } from './kamera';
 import { Momo } from './momo3d';
+import { Partikel } from './partikel';
+import { Pegas } from './pegas';
 import { buatPulau } from './pulau3d';
 
 const N_AWAN = 9;
@@ -33,6 +35,8 @@ export function buatPanggung3D(wadah: HTMLElement, g: Gerak, indah: boolean, ter
   const mat = new Matrix4();
 
   const momo = new Momo(bahan, indah ? 15 : 7, indah); S.add(momo.akar);
+  const partikel = new Partikel(S), ambles = TEMPAT.map(() => new Pegas(0, 70, 6.5)); // pulau turun sedikit saat Momo mendarat
+  let tinggiDulu = 0, puncak = 0, jejak = 0;
   let bayangan: Mesh | null = null;
   if (!indah) {
     const c = document.createElement('canvas'); c.width = c.height = 64; const k = c.getContext('2d')!, gr = k.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(15,50,30,.5)'); gr.addColorStop(1, 'rgba(15,50,30,0)'); k.fillStyle = gr; k.fillRect(0, 0, 64, 64);
@@ -40,7 +44,8 @@ export function buatPanggung3D(wadah: HTMLElement, g: Gerak, indah: boolean, ter
   }
 
   let jeda = false, mati = false, id = 0, dulu = performance.now(), hitung = 0, lama = 0;
-  const v = new Vector3(), jarakBingkai = indah ? 0 : 1000 / 31;
+  const v = new Vector3(), CEPAT = 12, HEMAT = 1000 / 31;
+  let jarakBingkai = CEPAT; // mengikuti layar sampai 90 Hz, layar 120 Hz ke atas digambar selang-seling
 
   function kamera(): void {
     const k = g.kam, { w, h } = g.u;
@@ -53,13 +58,28 @@ export function buatPanggung3D(wadah: HTMLElement, g: Gerak, indah: boolean, ter
     if (jeda || document.hidden) { dulu = kini; return; }
     if (beda < jarakBingkai - 2) return;
     dulu = kini;
-    // 1,5 detik pertama dipakai menilai kelancaran, setelah pemanasan
-    if (pantau && ++hitung > 25 && hitung <= 85) { lama += beda; if (hitung === 85 && lama / 60 > (indah ? 28 : 52)) { terlaluBerat(); return; } }
-    const t = kini / 1000, dt = Math.min(0.05, beda / 1000), ayun = (i: number) => (g.tanpaGerak ? 0 : Math.sin(t * 0.8 + i * 1.7) * 0.16);
+    // setelah pemanasan, 60 bingkai pertama dipakai menilai kelancaran
+    if (pantau && ++hitung > 25 && hitung <= 85) {
+      lama += beda;
+      if (hitung === 85) {
+        const rata = lama / 60, batas = indah ? 28 : jarakBingkai === CEPAT ? 25 : 52;
+        if (rata > batas && !indah && jarakBingkai === CEPAT) { jarakBingkai = HEMAT; R.setPixelRatio(1); R.setSize(g.u.w, g.u.h, false); hitung = lama = 0; }
+        else if (rata > batas) { terlaluBerat(); return; }
+      }
+    }
+    const t = kini / 1000, dt = Math.min(0.05, beda / 1000), ayun = (i: number) => (g.tanpaGerak ? 0 : Math.sin(t * 0.8 + i * 1.7) * 0.16 + ambles[i].x);
+    const di = TEMPAT.indexOf(g.mode === 'peta' ? 'rumah' : g.tempat), tinggi = g.tubuh.lompat;
+    if (!g.tanpaGerak) {
+      puncak = Math.max(puncak, tinggi);
+      if (tinggi < 0.02 && tinggiDulu >= 0.02 && puncak > 0.3) { const kuat = Math.min(1, puncak / 3); partikel.debu(g.pos.x, g.pos.y + ambles[di].x, g.pos.z, kuat); ambles[di].v -= 1.2 + kuat * 2.2; puncak = 0; }
+      if (tinggi > 1.3 && (jejak += dt) > 0.035) { jejak = 0; partikel.jejak(g.pos.x, g.pos.y + tinggi + 1.2, g.pos.z + g.tubuh.maju); }
+      ambles.forEach((a) => a.maju(0, dt)); partikel.gambar(dt);
+    }
+    tinggiDulu = tinggi;
     pulau.forEach((p, i) => { p.akar.position.y = letak(p.t, g.u)[1] + ayun(i); if (!g.tanpaGerak) p.gerak(t); });
     letakAwan.forEach((a, i) => { if (!g.tanpaGerak && (a.x += a.v * dt) > 26) a.x = -26; awan.setMatrixAt(i, mat.makeScale(a.s, a.s, a.s).setPosition(a.x, a.y, a.z)); });
     awan.instanceMatrix.needsUpdate = true;
-    const melayang = ayun(TEMPAT.indexOf(g.mode === 'peta' ? 'rumah' : g.tempat));
+    const melayang = ayun(di);
     momo.gambar(g, t, dt, melayang);
     if (bayangan) { const k = 1 / (1 + g.tubuh.lompat * 0.6); bayangan.position.set(g.pos.x, g.pos.y + melayang + 0.03, g.pos.z); bayangan.scale.setScalar(k); bayangan.visible = g.tubuh.lompat < 1.5; }
     M.position.set(g.pos.x - 5, g.pos.y + 11, g.pos.z + 8); M.target.position.set(g.pos.x, g.pos.y, g.pos.z);
@@ -82,7 +102,7 @@ export function buatPanggung3D(wadah: HTMLElement, g: Gerak, indah: boolean, ter
   };
   P.ukur(); wadah.append(kanvas);
   R.compile(S, K);
-  if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__info = () => ({ ...R.info.render });
+  if (import.meta.env.DEV) Object.assign(window, { __info: () => ({ ...R.info.render }), __gerak: g });
   id = requestAnimationFrame(bingkai);
   return P;
 }

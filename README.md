@@ -54,7 +54,7 @@ tests/         tes otomatis
 | Tingkat | Dipakai saat | Isi |
 |---|---|---|
 | 3D penuh | laptop dan komputer | bayangan, bulu 15 lapis, mengikuti kecepatan layar |
-| 3D ringan | HP dan tablet | tanpa bayangan langsung, bulu 7 lapis, 30 bingkai per detik |
+| 3D ringan | HP dan tablet | tanpa bayangan langsung, bulu 7 lapis, turun ke 30 bingkai per detik kalau perlu |
 | 2D | tanpa WebGL, RAM 1 GB, atau mode hemat data | SVG dan CSS |
 
 Pemilihannya otomatis. Kalau perangkat ternyata tersendat, tampilan turun satu tingkat sendiri. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.

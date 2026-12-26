@@ -2,6 +2,7 @@
 import { CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D, RepeatWrapping, Shape, SphereGeometry, TorusGeometry } from 'three';
 import { bagianBergerak, bentuk, bola, hash, kerucut, kotak, panggang } from './adonan';
 import type { Gerak, Suasana } from './gerak';
+import { jepit, Pegas } from './pegas';
 
 function badan(): SphereGeometry {
   const g = new SphereGeometry(1, 36, 28), p = g.attributes.position;
@@ -25,7 +26,9 @@ function bulu(geo: SphereGeometry, lapis: number): InstancedMesh {
   const bahan = new MeshLambertMaterial({ alphaMap: teksturBulu(), alphaTest: 0.01 });
   bahan.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float batas; varying float vBatas;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBatas = batas;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBatas;').replace('#include <alphatest_fragment>', 'if (diffuseColor.a < vBatas) discard;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBatas;').replace('#include <alphatest_fragment>', 'if (diffuseColor.a < vBatas) discard;')
+      // cahaya hangat di tepi badan
+      .replace('#include <opaque_fragment>', 'float tepi = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);\noutgoingLight += vec3(1.0, 0.5, 0.16) * tepi * 0.45;\n#include <opaque_fragment>');
   };
   const g = geo.clone(), batas = new Float32Array(lapis), m = new InstancedMesh(g, bahan, lapis), pangkal = new Color(0xe05f08), ujung = new Color(0xff8f26);
   for (let i = 0; i < lapis; i++) {
@@ -43,19 +46,25 @@ export class Momo {
   private mulut: Record<'tanya' | 'senang' | 'sedih', Group>;
   private mahkota: Group;
   private kedip = 2;
-  private lirik = { x: 0, y: 0, tx: 0, ty: 0, lama: 0 };
+  private kaki: Group[];
+  // gerakan susulan: lengan, badan, dan kaki terlambat sedikit lalu berayun
+  private p = { lengan: new Pegas(0, 90, 8), condong: new Pegas(0, 70, 9), angguk: new Pegas(0, 80, 9), kaki: new Pegas(0, 160, 15), gepeng: new Pegas(1, 420, 26), lirikX: new Pegas(0, 60, 13), lirikY: new Pegas(0, 60, 13) };
+  private dulu: { x: number; y: number } | null = null;
+  private lirik = { tx: 0, ty: 0, lama: 0 };
 
   constructor(bahan: MeshLambertMaterial, lapisBulu: number, bayangan: boolean) {
     const t = this.tubuh, geo = badan();
     this.akar.add(t);
+    t.userData.bergerak = true; // badan dipanggang sendiri, supaya ikut gepeng dan miring bersama bulunya
+    bola(0.3, 0xff9c3a, 0, 0.75, -0.95, t); // ekor
     bentuk(geo, 0xf0761a, 0, 1.45, 0, t);
     bola(1, 0xffe0b0, 0, 1.08, 0.6, t, true).scale.set(0.6, 0.58, 0.5);
     for (const s of [-1, 1]) {
       kerucut(0.2, 0.62, 0xffd23f, s * 0.5, 2.62, 0, t).rotation.z = -s * 0.38;
-      bola(1, 0xe2650d, s * 0.42, 0.14, 0.18, this.akar).scale.set(0.32, 0.17, 0.42);
       const pipi = bola(1, 0xff6b5e, s * 0.74, 1.52, 0.72, t); pipi.scale.set(0.15, 0.1, 0.05); pipi.rotation.y = s * 0.6;
     }
     const kiriKanan = (f: (s: number) => Group) => [-1, 1].map(f);
+    this.kaki = kiriKanan((s) => { const g = bagianBergerak(this.akar, s * 0.42, 0.14, 0.05); bola(1, 0xe2650d, 0, 0, 0.13, g, true).scale.set(0.32, 0.17, 0.42); return g; });
     this.pupil = [];
     this.mata = kiriKanan((s) => {
       const g = bagianBergerak(t, s * 0.36, 1.86, 0.8); bola(1, 0xffffff, 0, 0, 0, g, true).scale.set(0.29, 0.29, 0.2);
@@ -82,18 +91,30 @@ export class Momo {
   lihat(x: number, y: number): void { Object.assign(this.lirik, { tx: Math.max(-1, Math.min(1, x)), ty: Math.max(-1, Math.min(1, y)), lama: 3 }); }
 
   gambar(g: Gerak, t: number, dt: number, melayang: number): void {
-    const b = g.tubuh, diam = g.tanpaGerak, nafas = diam ? 0 : Math.sin(t * 2.4), L = this.lirik, s: Suasana = g.suasana;
+    const b = g.tubuh, diam = g.tanpaGerak, L = this.lirik, s: Suasana = g.suasana, p = this.p, ayun = (f: number, a = 0) => (diam ? 0 : Math.sin(t * f + a));
     if ((L.lama -= dt) < 0 && !diam) { L.tx = Math.sin(t * 0.7) * 0.6; L.ty = Math.sin(t * 0.43) * 0.25; }
-    const h = 1 - Math.pow(0.002, dt); L.x += (L.tx - L.x) * h; L.y += (L.ty - L.y) * h;
-    this.akar.position.set(g.pos.x, g.pos.y + melayang + b.lompat, g.pos.z); this.akar.rotation.y = b.putar + L.x * 0.28;
-    const gepeng = b.gepeng * (1 + nafas * 0.018); this.tubuh.scale.set(1 / Math.sqrt(gepeng), gepeng, 1 / Math.sqrt(gepeng));
-    this.tubuh.rotation.set(b.sedih * 0.16, 0, diam ? 0 : Math.sin(t * (b.senang > 0.5 ? 6 : 1.2)) * (0.025 + b.senang * 0.06));
-    this.lengan[0].rotation.z = -0.32 - b.senang * (2.35 + Math.sin(t * 13) * 0.28) + b.sedih * 0.18 - nafas * 0.05;
-    this.lengan[1].rotation.z = 0.32 + b.senang * (2.35 + Math.sin(t * 13 + 1) * 0.28) - b.sedih * 0.18 + nafas * 0.05 + (s === 'sapa' ? 2.1 + (diam ? 0 : Math.sin(t * 8) * 0.35) : 0);
-    this.pupil.forEach((p) => { p.position.x = L.x * 0.1; p.position.y = -L.y * 0.1 - b.sedih * 0.06; });
+    const lx = p.lirikX.maju(L.tx, dt), ly = p.lirikY.maju(L.ty, dt);
+
+    // kecepatan Momo menentukan gerakan susulan
+    const x = g.pos.x, y = g.pos.y + b.lompat, d = this.dulu ?? { x, y };
+    const vx = diam ? 0 : jepit((x - d.x) / Math.max(dt, 0.008), -16, 16), vy = diam ? 0 : jepit((y - d.y) / Math.max(dt, 0.008), -14, 14);
+    this.dulu = { x, y };
+    const udara = Math.min(1, b.lompat * 2.2);
+    const lengan = p.lengan.maju(jepit(-vy * 0.11, -0.35, 1.5), dt), condong = p.condong.maju(-vx * 0.028, dt), angguk = p.angguk.maju(jepit(-vy * 0.022, -0.2, 0.2), dt), tekuk = p.kaki.maju(udara, dt);
+    const gepeng = Math.max(0.55, p.gepeng.maju(b.gepeng + Math.min(0.12, Math.abs(vy) * 0.012), dt)) * (1 + ayun(2.4) * 0.018);
+
+    this.akar.position.set(x, y + melayang, g.pos.z + b.maju); this.akar.rotation.set(0, b.putar + lx * 0.28, condong);
+    this.tubuh.scale.set(1 / Math.sqrt(gepeng), gepeng, 1 / Math.sqrt(gepeng));
+    this.tubuh.position.y = 0.1 - 0.1 * gepeng; // bagian bawah badan tetap menempel di kaki saat gepeng
+    this.tubuh.rotation.set(b.sedih * 0.16 + angguk - ly * 0.05, 0, ayun(1.2) * 0.025 * (1 - b.senang) + ayun(5.2) * 0.07 * b.senang);
+    this.kaki.forEach((k, i) => { const sisi = i ? 1 : -1; k.position.y = 0.14 - tekuk * 0.02; k.rotation.set(tekuk * 0.35, sisi * 0.16, sisi * tekuk * 0.12); });
+    const sorak = b.senang * 2.3, lambai = s === 'sapa' ? 2.15 + ayun(7) * 0.32 : 0, sedih = b.sedih * 0.18, nafas = ayun(2.4) * 0.05;
+    this.lengan[0].rotation.set(-b.sedih * 0.25, 0, -0.32 - sorak - ayun(9) * 0.2 * b.senang + sedih - nafas - lengan * (1 - b.senang * 0.75));
+    this.lengan[1].rotation.set(-b.sedih * 0.25, 0, 0.32 + sorak + ayun(9, 0.9) * 0.2 * b.senang - sedih + nafas + lambai + lengan * (1 - b.senang * 0.75) * (lambai ? 0.3 : 1));
+    this.pupil.forEach((q) => { q.position.x = lx * 0.1; q.position.y = -ly * 0.1 - b.sedih * 0.06 + jepit(vy * 0.006, -0.05, 0.05); });
     if ((this.kedip -= dt) < 0) this.kedip = 2 + Math.random() * 3;
     const buka = this.kedip < 0.16 && !diam ? Math.abs(this.kedip - 0.08) / 0.08 : 1;
-    this.mata.forEach((m) => { m.scale.y = Math.max(0.08, buka * (1 - b.senang * 0.12)); });
+    this.mata.forEach((m) => { m.scale.y = Math.max(0.08, buka * (1 - b.senang * 0.1 + udara * 0.12)); });
     this.alis.forEach((a, i) => { a.visible = b.sedih > 0.15; a.rotation.z = (i ? -1 : 1) * b.sedih * 0.5; });
     this.air.forEach((a, i) => { a.visible = b.sedih > 0.6; a.position.y = 1.62 - ((t * 0.8 + i * 0.5) % 1) * 0.7; });
     const aktif = s === 'sapa' ? 'senang' : s;

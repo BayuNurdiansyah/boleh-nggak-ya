@@ -12,7 +12,8 @@ export class Gerak {
   mahkota = false;
   kam: Kamera = bidik('awal', 'rumah', this.u);
   pos = kaki('rumah', this.u);
-  tubuh = { lompat: 0, gepeng: 1, putar: 0, senang: 0, sedih: 0 };
+  /** maju: jarak ke arah kamera, supaya tidak menembus pulau yang dilewati saat terbang */
+  tubuh = { lompat: 0, gepeng: 1, putar: 0, maju: 0, senang: 0, sedih: 0 };
   private tiba: (() => void) | null = null;
 
   constructor(readonly tanpaGerak: boolean) {}
@@ -25,7 +26,7 @@ export class Gerak {
     gsap.killTweensOf([this.kam, this.pos, this.tubuh]);
     Object.assign(this.kam, bidik(this.mode, this.tempat, this.u));
     Object.assign(this.pos, kaki(this.momoDi, this.u));
-    Object.assign(this.tubuh, { lompat: 0, gepeng: 1, putar: 0, senang: this.suasana === 'senang' ? 1 : 0, sedih: this.suasana === 'sedih' ? 1 : 0 });
+    Object.assign(this.tubuh, { lompat: 0, gepeng: 1, putar: 0, maju: 0, senang: this.suasana === 'senang' ? 1 : 0, sedih: this.suasana === 'sedih' ? 1 : 0 });
     this.sampai();
   }
   private sampai(): void { const f = this.tiba; this.tiba = null; f?.(); }
@@ -42,13 +43,14 @@ export class Gerak {
       gsap.to(this.kam, { ...bidik(mode, tempat, this.u), duration: 1.35, ease: 'power3.inOut', onComplete: () => this.sampai() });
       if (asal === tuju) return;
       const jarak = Math.hypot(k.x - this.pos.x, k.y - this.pos.y);
-      gsap.killTweensOf(t, 'lompat,gepeng,putar');
+      gsap.killTweensOf(t, 'lompat,gepeng,putar,maju');
       gsap.timeline()
-        .to(t, { gepeng: 0.68, duration: 0.18 }).to(t, { gepeng: 1.2, duration: 0.12 })
-        .to(this.pos, { ...k, duration: 0.85, ease: 'sine.inOut' }, 0.26)
-        .to(t, { lompat: 2 + jarak * 0.16, duration: 0.42, ease: 'sine.out' }, 0.26).to(t, { lompat: 0, duration: 0.43, ease: 'sine.in' }, 0.68)
+        .to(t, { gepeng: 0.72, duration: 0.2, ease: 'sine.inOut' }).to(t, { gepeng: 1.14, duration: 0.12, ease: 'sine.out' })
+        .to(this.pos, { ...k, duration: 0.88, ease: 'sine.inOut' }, 0.26)
+        .to(t, { lompat: 2 + jarak * 0.16, duration: 0.44, ease: 'power1.out' }, 0.26).to(t, { lompat: 0, duration: 0.44, ease: 'power1.in' }, 0.7)
+        .to(t, { maju: 3.6, duration: 0.4, ease: 'sine.out' }, 0.26).to(t, { maju: 0, duration: 0.48, ease: 'sine.in' }, 0.66)
         .fromTo(t, { putar: 0 }, { putar: Math.PI * 2, duration: 0.8, ease: 'sine.inOut' }, 0.28).set(t, { putar: 0 })
-        .to(t, { gepeng: 0.7, duration: 0.09 }, 1.11).to(t, { gepeng: 1, duration: 0.7, ease: 'elastic.out(1,.4)' });
+        .to(t, { gepeng: 0.74, duration: 0.09, ease: 'sine.out' }, 1.14).to(t, { gepeng: 1, duration: 0.8, ease: 'elastic.out(1,.45)' });
     });
   }
 
@@ -61,11 +63,13 @@ export class Gerak {
     gsap.killTweensOf(t, 'lompat,gepeng');
     const j = gsap.timeline();
     if (s === 'senang') {
-      for (const tinggi of [1.05, 0.7]) {
-        j.to(t, { gepeng: 0.76, duration: 0.1 }).to(t, { gepeng: 1.16, lompat: tinggi, duration: 0.24, ease: 'power2.out' })
-          .to(t, { lompat: 0, gepeng: 1.06, duration: 0.2, ease: 'power2.in' }).to(t, { gepeng: 0.8, duration: 0.07 });
+      // tiga lompatan yang makin rendah, naik dan turun mengikuti gravitasi
+      j.to(t, { gepeng: 0.78, duration: 0.14, ease: 'sine.inOut' });
+      for (const [tinggi, lama, tekan] of [[1.15, 0.27, 0.8], [0.7, 0.21, 0.86], [0.28, 0.13, 0.93]]) {
+        j.to(t, { lompat: tinggi, duration: lama, ease: 'power1.out' }).to(t, { gepeng: 1.08, duration: 0.12, ease: 'sine.out' }, '<')
+          .to(t, { lompat: 0, duration: lama, ease: 'power1.in' }).to(t, { gepeng: tekan, duration: 0.08, ease: 'sine.out' });
       }
-      j.to(t, { gepeng: 1, duration: 0.55, ease: 'elastic.out(1,.4)' });
+      j.to(t, { gepeng: 1, duration: 0.7, ease: 'elastic.out(1,.45)' });
     } else if (s === 'sedih') {
       j.to(t, { gepeng: 0.84, lompat: 0, duration: 0.18 }).to(t, { gepeng: 0.95, duration: 0.7, ease: 'elastic.out(1,.5)' });
     } else j.to(t, { gepeng: 1, lompat: 0, duration: 0.3 });
