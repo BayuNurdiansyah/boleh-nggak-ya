@@ -1,5 +1,6 @@
 // Gerakan kamera dan Momo (lompat, gepeng, terbang antarpulau). Panggung 3D dan 2D hanya menggambar nilai di sini.
 import { gsap } from 'gsap';
+import type { Dandanan, IdBarang } from '../data/lemari';
 import { bidik, kaki, ukuranLayar, type Kamera, type Mode, type Tempat, type Ukuran } from './kamera';
 
 export type Suasana = 'sapa' | 'tanya' | 'senang' | 'sedih';
@@ -10,6 +11,7 @@ export class Gerak {
   tempat: Tempat = 'rumah';
   suasana: Suasana = 'tanya';
   mahkota = false;
+  dandanan: Dandanan = {};
   kam: Kamera = bidik('awal', 'rumah', this.u);
   pos = kaki('rumah', this.u);
   /** maju: jarak ke arah kamera, supaya tidak menembus pulau yang dilewati saat terbang */
@@ -17,6 +19,9 @@ export class Gerak {
   private tiba: (() => void) | null = null;
 
   constructor(readonly tanpaGerak: boolean) {}
+
+  /** Barang yang sedang dipakai. Mahkota sertifikat menggantikan topi. */
+  get dipakai(): IdBarang[] { return Object.values(this.mahkota ? { ...this.dandanan, topi: 'mahkota' as const } : this.dandanan); }
 
   private get momoDi(): Tempat { return this.mode === 'peta' ? 'rumah' : this.tempat; }
 
@@ -32,8 +37,9 @@ export class Gerak {
   private sampai(): void { const f = this.tiba; this.tiba = null; f?.(); }
 
   pindah(mode: Mode, tempat: Tempat = 'rumah'): Promise<void> {
-    const asal = this.momoDi;
+    const asal = this.momoDi, sama = this.mode === mode && this.tempat === tempat;
     this.sampai();
+    if (sama) return Promise.resolve();
     this.mode = mode; this.tempat = tempat;
     const tuju = this.momoDi, k = kaki(tuju, this.u), t = this.tubuh;
     if (this.tanpaGerak) { this.pasang(); return Promise.resolve(); }

@@ -3,6 +3,9 @@
 Game edukasi web untuk anak SD. Anak membantu Momo memilih mana yang **boleh** dan mana yang **jangan** saat main internet dan game online.
 
 - 5 pulau, 42 soal bergambar, suara pembaca, sertifikat, dan halaman orang tua
+- **Dua bahasa:** Indonesia dan Jawa (ngoko untuk anak, krama untuk orang tua)
+- **Mode Kelas:** dimainkan bersama lewat proyektor, satu kelas atau 2 sampai 4 tim, dengan hitung mundur dan pertanyaan diskusi
+- **Lemari Momo:** 9 topi, baju, dan kacamata yang terbuka dengan bintang, termasuk blangkon dan surjan lurik. Tidak ada yang dibeli
 - Tanpa akun, tanpa iklan, tanpa server. Kemajuan hanya tersimpan di perangkat anak
 - Bisa dipasang di layar utama dan dimainkan tanpa internet setelah dibuka sekali
 
@@ -33,11 +36,12 @@ location = /sw.js { add_header Cache-Control "no-cache"; }
 
 ```
 src/
-  data/        bank soal dan daftar pulau (ubah isi game di sini)
-  inti/        aturan main dan penyimpanan, tidak menyentuh layar
+  bahasa/      semua tulisan: id.ts dan jv.ts (soal bahasa Jawa juga di sini)
+  data/        bank soal, daftar pulau, dan isi lemari (ubah isi game di sini)
+  inti/        aturan main, aturan kelas, dan penyimpanan, tidak menyentuh layar
   gambar/      ilustrasi SVG
   panggung/    dunia game: 3D (Three.js) dan 2D (SVG), berbagi kamera dan gerakan
-  layar/       awal, peta, soal, hasil, sertifikat, orang tua
+  layar/       awal, peta, soal, hasil, sertifikat, lemari, kelas, orang tua
   suara/       efek suara dan pembaca cerita
   aplikasi.ts  penghubung semuanya
 tests/         tes otomatis
@@ -47,7 +51,12 @@ tests/         tes otomatis
 
 1. Tulis soal baru di `src/data/soal.ts`, lengkap dengan alasan dan gambarnya.
 2. Tambahkan id-nya ke salah satu pulau di `src/data/pulau.ts`.
-3. Jalankan `npm test`. Tes akan menolak soal yang terlalu panjang atau belum masuk pulau.
+3. Tulis terjemahannya di `SOAL_JV` dalam `src/bahasa/jv.ts`. TypeScript akan menolak kalau terlewat.
+4. Jalankan `npm test`. Tes akan menolak soal yang terlalu panjang atau belum masuk pulau.
+
+## Menambah bahasa
+
+Salin `src/bahasa/jv.ts`, terjemahkan isinya, lalu daftarkan di `src/bahasa/index.ts`. Bentuk kamusnya dijaga tipe `Kamus`, jadi tidak ada tulisan yang terlewat.
 
 ## Tingkat tampilan
 

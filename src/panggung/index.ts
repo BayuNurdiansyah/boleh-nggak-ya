@@ -1,4 +1,5 @@
 // Pengatur panggung: memilih 3D atau 2D, memuatnya belakangan, dan menurunkan kualitas kalau perangkat kewalahan.
+import type { Dandanan } from '../data/lemari';
 import type { Grafis } from '../inti/simpanan';
 import { Gerak, type Panggung, type Suasana } from './gerak';
 import type { Mode, Tempat } from './kamera';
@@ -37,6 +38,7 @@ export const panggung = {
   pindah: (m: Mode, t: Tempat = 'rumah') => gerak.pindah(m, t),
   suasana: (s: Suasana) => gerak.setSuasana(s),
   mahkota: (v: boolean) => { gerak.mahkota = v; },
+  dandani: (d: Dandanan) => { gerak.dandanan = d; },
   jeda: (v: boolean) => { dijeda = v; aktif?.jeda(v); },
   label: (t: Tempat) => aktif?.label(t) ?? null,
   get lebar() { return gerak.u.w; },

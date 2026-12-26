@@ -1,29 +1,32 @@
 import type { Aplikasi } from '../aplikasi';
-import { BINTANG_MAKS, PULAU_AKHIR, pulau } from '../data/pulau';
-import { soal } from '../data/soal';
+import { isiSoal, kataJawaban, t } from '../bahasa';
+import { BINTANG_MAKS, PULAU_AKHIR } from '../data/pulau';
+import type { IdSoal } from '../data/soal';
+import { ikonBarang } from '../gambar/barang';
 import { tigaBintang } from '../gambar/ikon';
 import { bintangSesi, pulauBerikut, totalBintang } from '../inti/permainan';
 import { aman, masuk, satu } from './alat';
 
-export const ulasan = (id: Parameters<typeof soal>[0]): string => { const q = soal(id); return `<li><b>${q.tanya} ${q.jawaban === 'boleh' ? 'Boleh.' : 'Jangan.'}</b>${q.alasan}</li>`; };
+export const ulasan = (id: IdSoal): string => `<li><b>${isiSoal(id).tanya} ${kataJawaban(id)}.</b>${isiSoal(id).alasan}</li>`;
 
 export function layarHasil(a: Aplikasi): void {
-  const s = a.sesi!, p = pulau(s.pulau), b = bintangSesi(s), benar = s.hasil.filter(Boolean).length, salah = s.urutan.filter((_, i) => s.hasil[i] === false), lanjut = pulauBerikut(p.id, a.data);
-  const utama = b && p.id === PULAU_AKHIR ? '<button class="btn kuning" data-aksi="sertifikat">Ambil sertifikat</button>'
-    : b && lanjut ? `<button class="btn kuning" data-pulau="${lanjut.id}">Ke ${lanjut.nama}</button>` : `<button class="btn kuning" data-pulau="${p.id}">Main lagi</button>`;
-  satu('#isi')!.innerHTML = `<section class="arena"><div class="kartu akhir"><div class="bintang" role="img" aria-label="${b} dari 3 bintang">${tigaBintang(b)}</div>
-    <h2>${['Ayo coba sekali lagi!', 'Bagus, kamu berhasil!', 'Hebat, hampir sempurna!', 'Sempurna! Kamu jagoan!'][b]}</h2><p>${benar} benar dari ${s.hasil.length} soal di ${p.nama}.</p>
-    <p class="aturan"><small>Aturan dari ${p.nama}</small>${p.aturan}</p>${salah.length ? `<ul class="ulasan">${salah.map(ulasan).join('')}</ul>` : ''}
-    <div class="dua">${utama}<button class="btn pucat" data-aksi="peta">Lihat peta</button></div></div></section>`;
+  const s = a.sesi!, p = s.pulau, nama = t.pulau[p].nama, b = bintangSesi(s), benar = s.hasil.filter(Boolean).length, salah = s.urutan.filter((_, i) => s.hasil[i] === false), lanjut = pulauBerikut(p, a.data);
+  const utama = b && p === PULAU_AKHIR ? `<button class="btn kuning" data-aksi="sertifikat">${t.hasil.sertifikat}</button>`
+    : b && lanjut ? `<button class="btn kuning" data-pulau="${lanjut.id}">${t.hasil.ke(t.pulau[lanjut.id].nama)}</button>` : `<button class="btn kuning" data-pulau="${p}">${t.hasil.mainLagi}</button>`;
+  const hadiah = a.hadiah.length ? `<div class="hadiah"><span class="gambar">${a.hadiah.slice(0, 3).map(ikonBarang).join('')}</span><span><small>${t.hasil.hadiah}</small>${a.hadiah.map((h) => t.lemari.barang[h]).join(', ')}</span><button class="btn" data-aksi="lemari">${t.hasil.coba}</button></div>` : '';
+  satu('#isi')!.innerHTML = `<section class="arena"><div class="kartu akhir"><div class="bintang" role="img" aria-label="${t.kepala.bintang(b, 3)}">${tigaBintang(b)}</div>
+    <h2>${t.hasil.judul[b]}</h2><p>${t.hasil.skor(benar, s.hasil.length, nama)}</p>${hadiah}
+    <p class="aturan"><small>${t.hasil.aturan(nama)}</small>${t.pulau[p].aturan}</p>${salah.length ? `<ul class="ulasan">${salah.map(ulasan).join('')}</ul>` : ''}
+    <div class="dua">${utama}<button class="btn pucat" data-aksi="peta">${t.hasil.peta}</button></div></div></section>`;
   masuk('.kartu', { y: 120, scale: 0.8, opacity: 0, duration: 0.6, ease: 'back.out(1.5)' });
   masuk('.akhir .bintang svg', { scale: 0, rotation: -220, duration: 0.7, stagger: 0.28, delay: 0.3, ease: 'back.out(2.4)' });
+  masuk('.hadiah', { scale: 0.6, opacity: 0, duration: 0.6, delay: 1.1, ease: 'back.out(2)' });
 }
 
-export const NAMA_CADANGAN = 'Jagoan Internet';
 export function layarSertifikat(a: Aplikasi): void {
-  const n = a.data.bintang[PULAU_AKHIR] ?? 0, tgl = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-  satu('#isi')!.innerHTML = `<section class="arena"><div><div class="sertifikat"><div><h2>Sertifikat Penjelajah Internet Aman</h2><p>diberikan kepada</p><output id="namaSertifikat" for="nama">${aman(a.data.nama.trim() || NAMA_CADANGAN)}</output>
-    <p>karena sudah belajar mana yang boleh dan mana yang jangan di internet.</p><div class="bintang" role="img" aria-label="${n} dari 3 bintang">${tigaBintang(n)}</div><p><b>${totalBintang(a.data)} dari ${BINTANG_MAKS} bintang</b>, ${tgl}</p></div></div>
-    <div class="isian"><label for="nama">Tulis nama samaranmu</label><input id="nama" maxlength="18" autocomplete="off" value="${aman(a.data.nama)}" placeholder="NagaBiru"><small>Ingat, jangan pakai nama asli. Tulisan ini hanya tersimpan di perangkatmu.</small></div></div></section>`;
+  const n = a.data.bintang[PULAU_AKHIR] ?? 0, c = t.sertifikat, tgl = new Date().toLocaleDateString([`${t.kode}-ID`, 'id-ID'], { day: 'numeric', month: 'long', year: 'numeric' });
+  satu('#isi')!.innerHTML = `<section class="arena"><div><div class="sertifikat"><div><h2>${c.judul}</h2><p>${c.untuk}</p><output id="namaSertifikat" for="nama">${aman(a.data.nama.trim() || c.cadangan)}</output>
+    <p>${c.karena}</p><div class="bintang" role="img" aria-label="${t.kepala.bintang(n, 3)}">${tigaBintang(n)}</div><p><b>${t.kepala.bintang(totalBintang(a.data), BINTANG_MAKS)}</b>, ${tgl}</p></div></div>
+    <div class="isian"><label for="nama">${c.isi}</label><input id="nama" maxlength="18" autocomplete="off" value="${aman(a.data.nama)}" placeholder="NagaBiru"><small>${c.ingat}</small></div></div></section>`;
   masuk('.sertifikat', { rotationY: 90, scale: 0.6, opacity: 0, duration: 1, ease: 'back.out(1.3)' });
 }

@@ -1,5 +1,6 @@
 // Pulau dan Momo versi SVG untuk panggung 2D. 60 piksel = 1 satuan dunia, titik (0,0) = permukaan tengah pulau.
 import type { Tempat } from '../panggung/kamera';
+import { lapisBarang } from './barang';
 
 const T = '#17304f';
 const pohon = (x: number, s = 1) => `<g transform="translate(${x} 0) scale(${s})"><path d="M0 4v-50" stroke="#8a5230" stroke-width="13"/><circle cy="-70" r="36" fill="#43ad42"/><circle cx="-14" cy="-84" r="22" fill="#6fd05a"/></g>`;
@@ -22,11 +23,13 @@ export function pulauSvg(t: Tempat): string {
 }
 
 export const MOMO_SVG = `<svg viewBox="0 0 200 224" aria-hidden="true">
-<path d="M52 44 40 8l34 20zM148 44l12-36-34 20z" fill="#ffd23f"/><path d="M72 196v14M128 196v14" stroke="#e2650d" stroke-width="26" stroke-linecap="round"/>
+${lapisBarang('jubah')}<path class="td" d="M52 44 40 8l34 20zM148 44l12-36-34 20z" fill="#ffd23f"/><path d="M72 196v14M128 196v14" stroke="#e2650d" stroke-width="26" stroke-linecap="round"/>
 <path d="M100 22c56 0 76 44 76 98s-24 86-76 86-76-32-76-86 20-98 76-98z" fill="#ff8a2b"/><path d="M134 32c30 16 42 50 42 88 0 54-24 86-76 86-12 0-22-2-30-5 60-4 88-78 64-169z" fill="#e86f12" opacity=".5"/>
-<ellipse cx="98" cy="166" rx="42" ry="32" fill="#ffe2b8"/><circle cx="50" cy="116" r="9" fill="#ff5f57" opacity=".55"/><circle cx="150" cy="116" r="9" fill="#ff5f57" opacity=".55"/>
+<ellipse class="pr" cx="98" cy="166" rx="42" ry="32" fill="#ffe2b8"/><circle cx="50" cy="116" r="9" fill="#ff5f57" opacity=".55"/><circle cx="150" cy="116" r="9" fill="#ff5f57" opacity=".55"/>
+${lapisBarang('kaus', 'lurik')}
 <path class="ln l1" d="M34 128Q8 142 20 166" stroke="#e86f12" stroke-width="20" fill="none" stroke-linecap="round"/><path class="ln l2" d="M166 128q26 14 14 38" stroke="#e86f12" stroke-width="20" fill="none" stroke-linecap="round"/>
 <g class="mt"><circle cx="78" cy="92" r="20" fill="#fff"/><circle cx="122" cy="92" r="20" fill="#fff"/><circle cx="81" cy="92" r="10" fill="${T}"/><circle cx="125" cy="92" r="10" fill="${T}"/><circle cx="85" cy="88" r="3" fill="#fff"/><circle cx="129" cy="88" r="3" fill="#fff"/></g>
+${lapisBarang('bulat', 'hitam')}
 <path class="m tanya" d="M84 122q16 14 32 0" stroke="#4a1420" stroke-width="6" fill="none" stroke-linecap="round"/><g class="m senang"><path d="M76 116h48q-4 30-24 30t-24-30z" fill="#4a1420"/><path d="M87 138q13-11 26 0-6 8-13 8t-13-8z" fill="#ff7d8e"/></g>
 <g class="m sedih"><path d="M84 132q16-14 32 0" stroke="#4a1420" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 66l22-8M140 66l-22-8" stroke="#8a3a08" stroke-width="6" stroke-linecap="round"/><path class="air" d="M62 108q-7 11 0 14 7-3 0-14z" fill="#35b4ef"/></g>
-<path class="mk" d="M70 26 66-2l18 12L100-10l16 20 18-12-4 28q-30-10-60 0z" fill="#ffc928" stroke="#d98a00" stroke-width="2"/></svg>`;
+${lapisBarang('caping', 'blangkon', 'wisuda', 'mahkota')}</svg>`;

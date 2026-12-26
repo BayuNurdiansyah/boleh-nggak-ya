@@ -1,6 +1,7 @@
 // Momo, monster oranye berbulu. Bulunya beberapa lapis badan yang makin besar dan makin jarang, digambar dalam satu draw call.
-import { CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D, RepeatWrapping, Shape, SphereGeometry, TorusGeometry } from 'three';
+import { CanvasTexture, Color, CylinderGeometry, ExtrudeGeometry, Group, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshPhongMaterial, Object3D, RepeatWrapping, Shape, SphereGeometry, TorusGeometry } from 'three';
 import { bagianBergerak, bentuk, bola, hash, kerucut, kotak, panggang } from './adonan';
+import { Busana } from './busana3d';
 import type { Gerak, Suasana } from './gerak';
 import { jepit, Pegas } from './pegas';
 
@@ -44,7 +45,8 @@ export class Momo {
   private tubuh = new Group();
   private mata: Group[]; private pupil: Group[]; private lengan: Group[]; private alis: Group[]; private air: Group[];
   private mulut: Record<'tanya' | 'senang' | 'sedih', Group>;
-  private mahkota: Group;
+  private busana: Busana;
+  private dipakai = '';
   private kedip = 2;
   private kaki: Group[];
   // gerakan susulan: lengan, badan, dan kaki terlambat sedikit lalu berayun
@@ -58,9 +60,10 @@ export class Momo {
     t.userData.bergerak = true; // badan dipanggang sendiri, supaya ikut gepeng dan miring bersama bulunya
     bola(0.3, 0xff9c3a, 0, 0.75, -0.95, t); // ekor
     bentuk(geo, 0xf0761a, 0, 1.45, 0, t);
-    bola(1, 0xffe0b0, 0, 1.08, 0.6, t, true).scale.set(0.6, 0.58, 0.5);
+    const perut = bagianBergerak(t), tanduk = bagianBergerak(t);
+    bola(1, 0xffe0b0, 0, 1.08, 0.6, perut, true).scale.set(0.6, 0.58, 0.5);
     for (const s of [-1, 1]) {
-      kerucut(0.2, 0.62, 0xffd23f, s * 0.5, 2.62, 0, t).rotation.z = -s * 0.38;
+      kerucut(0.2, 0.62, 0xffd23f, s * 0.5, 2.62, 0, tanduk).rotation.z = -s * 0.38;
       const pipi = bola(1, 0xff6b5e, s * 0.74, 1.52, 0.72, t); pipi.scale.set(0.15, 0.1, 0.05); pipi.rotation.y = s * 0.6;
     }
     const kiriKanan = (f: (s: number) => Group) => [-1, 1].map(f);
@@ -79,10 +82,9 @@ export class Momo {
     bentuk(new ExtrudeGeometry(b, { depth: 0.04, bevelEnabled: false, curveSegments: 14 }), gelap, 0, -0.02, -0.02, senang); bola(1, 0xff7d8e, 0, -0.24, 0.02, senang).scale.set(0.13, 0.07, 0.04);
     const sedih = mulut(); bentuk(busur(0.17), gelap, 0, -0.3, 0, sedih).rotation.z = Math.PI * 0.1;
     this.mulut = { tanya, senang, sedih };
-    const m = (this.mahkota = bagianBergerak(t, 0, 2.68, 0)); bentuk(new CylinderGeometry(0.36, 0.32, 0.22, 18, 1, true), 0xffc928, 0, 0.1, 0, m);
-    for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; kerucut(0.1, 0.26, 0xffc928, Math.cos(a) * 0.34, 0.32, Math.sin(a) * 0.34, m); bola(0.045, 0xe8436a, Math.cos(a) * 0.37, 0.1, Math.sin(a) * 0.37, m); }
+    this.busana = new Busana(t, this.lengan, tanduk, perut);
     panggang(this.akar, bahan, bayangan);
-    m.traverse((o) => { if (o instanceof Mesh) { o.material = bahan.clone(); (o.material as MeshLambertMaterial).side = DoubleSide; } });
+    this.busana.siapkan(bahan);
     const kilap = new MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x777777 });
     this.mata.forEach((g) => g.traverse((o) => { if (o instanceof Mesh) { o.material = kilap; o.castShadow = false; } }));
     if (lapisBulu) t.add(bulu(geo, lapisBulu));
@@ -119,6 +121,7 @@ export class Momo {
     this.air.forEach((a, i) => { a.visible = b.sedih > 0.6; a.position.y = 1.62 - ((t * 0.8 + i * 0.5) % 1) * 0.7; });
     const aktif = s === 'sapa' ? 'senang' : s;
     for (const [k, m] of Object.entries(this.mulut) as [string, Object3D][]) m.visible = k === aktif;
-    this.mahkota.visible = g.mahkota;
+    const pakai = g.dipakai, kunci = pakai.join(); if (kunci !== this.dipakai) { this.dipakai = kunci; this.busana.pakai(pakai); }
+    this.busana.jubah.rotation.x = -0.05 + ayun(1.7) * 0.03 - jepit(vy * 0.05, -0.5, 0.35) + ayun(5) * 0.05 * b.senang;
   }
 }

@@ -1,6 +1,8 @@
 // Kemajuan anak disimpan di perangkat ini saja (localStorage). Tidak ada yang dikirim ke server.
 import { adaPulau, type IdPulau } from '../data/pulau';
 import { adaSoal, type IdSoal } from '../data/soal';
+import { adaBarang, BARANG, type Dandanan, type Jenis } from '../data/lemari';
+import type { KodeBahasa } from '../bahasa';
 
 export type Grafis = 'auto' | 'indah' | 'ringan' | '2d';
 
@@ -17,11 +19,13 @@ export interface Kemajuan {
   bacakan: boolean;
   bunyi: boolean;
   grafis: Grafis;
+  bahasa: KodeBahasa;
+  dandanan: Dandanan;
 }
 
 export const KEMAJUAN_AWAL: Kemajuan = {
   bintang: {}, salah: {}, ulang: [], siap: [], nama: '', sudahKenalan: false,
-  bukaSemua: false, bacakan: false, bunyi: true, grafis: 'auto'
+  bukaSemua: false, bacakan: false, bunyi: true, grafis: 'auto', bahasa: 'id', dandanan: {}
 };
 
 const KUNCI = 'boleh-nggak-ya';
@@ -32,7 +36,7 @@ const angka = (v: unknown, maks: number): number => (typeof v === 'number' && is
 /** Membaca data apa pun dengan aman, termasuk data rusak atau dari versi lama */
 export function rapikan(mentah: unknown): Kemajuan {
   const d = objek(mentah);
-  const k: Kemajuan = { ...KEMAJUAN_AWAL, bintang: {}, salah: {}, ulang: [], siap: [] };
+  const k: Kemajuan = { ...KEMAJUAN_AWAL, bintang: {}, salah: {}, ulang: [], siap: [], dandanan: {} };
   for (const [id, n] of Object.entries(objek(d.bintang ?? d.b))) if (adaPulau(id) && angka(n, 3)) k.bintang[id] = angka(n, 3);
   for (const [id, n] of Object.entries(objek(d.salah))) if (adaSoal(id) && angka(n, 999)) k.salah[id] = angka(n, 999);
   if (Array.isArray(d.ulang)) k.ulang = d.ulang.filter((x): x is IdSoal => typeof x === 'string' && adaSoal(x));
@@ -44,6 +48,8 @@ export function rapikan(mentah: unknown): Kemajuan {
   k.bacakan = (d.bacakan ?? d.auto) === true;
   k.bunyi = d.bunyi !== false;
   if (GRAFIS.includes(d.grafis as Grafis)) k.grafis = d.grafis as Grafis;
+  if (d.bahasa === 'jv') k.bahasa = 'jv';
+  for (const [j, b] of Object.entries(objek(d.dandanan))) if (adaBarang(b) && BARANG[b].jenis === j) k.dandanan[j as Jenis] = b;
   return k;
 }
 

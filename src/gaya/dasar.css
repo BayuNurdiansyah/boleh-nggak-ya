@@ -18,7 +18,7 @@ button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-c
 @media(hover:hover){.btn:hover{filter:brightness(1.08)}}
 .kuning{background:var(--kuning);color:var(--tinta)}.pucat{background:#e4edf5;color:var(--tinta)}.hijau{background:var(--hijau)}.merah{background:var(--merah)}
 .bulat{width:46px;height:46px;padding:0;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.13)}.bulat svg{width:26px}
-.pil{background:#fff;border-radius:23px;min-height:46px;padding:4px 18px;font-weight:800;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(0,0,0,.13);white-space:nowrap}.pil svg{width:24px;flex:none}
+.pil{flex:none;background:#fff;border-radius:23px;min-height:46px;padding:4px 18px;font-weight:800;display:flex;align-items:center;gap:7px;box-shadow:0 4px 0 rgba(0,0,0,.13);white-space:nowrap}.pil svg{width:24px;flex:none}
 #catatan{position:fixed;left:16px;right:16px;bottom:calc(20px + var(--bawah));z-index:20;margin:auto;width:-moz-fit-content;width:fit-content;background:#fff;border-radius:20px;padding:10px 20px;font-weight:700;box-shadow:0 6px 0 rgba(0,0,0,.2)}
 noscript{display:block;padding:20px;background:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -1,4 +1,5 @@
 // Gambar soal, dirakit dari satu tokoh di kiri dan satu benda di kanan (SVG 400 x 168).
+import { isiSoal } from '../bahasa';
 import { soal, type IdSoal } from '../data/soal';
 
 const T = '#17304f';
@@ -60,7 +61,7 @@ export type NamaKanan = keyof typeof BENDA;
 const LATAR: Record<string, string> = { t: '#ffd98a', r: '#c9b8f2', b: '#ffe08a', s: '#bfe7c9', j: '#ffc2b0' };
 
 export function gambarSoal(id: IdSoal): string {
-  const { kiri, kanan, balon } = soal(id).gambar;
+  const { kiri, kanan } = soal(id).gambar, { balon } = isiSoal(id);
   const lebar = balon ? balon.length * 11.5 + 30 : 0;
   const x = Math.min(196, 392 - lebar);
   const teks = balon

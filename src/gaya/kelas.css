@@ -1,0 +1,28 @@
+/* Mode Kelas: huruf besar supaya terbaca dari belakang kelas */
+.arena.kelas{grid-template-columns:min(1080px,63vw)}.tegak .arena.kelas{grid-template-columns:minmax(0,680px)}
+.kelas .atur{padding:clamp(18px,2.4vw,34px);display:grid;gap:clamp(10px,1.3vw,18px)}.kelas .atur h2{font-size:clamp(30px,3.6vw,52px)}.kelas .atur p{font-size:clamp(18px,1.6vw,24px)}
+.kelas fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:9px}.kelas legend{font-weight:800;font-size:clamp(18px,1.5vw,22px);padding:0;margin-bottom:6px}
+.chip{min-height:50px;padding:6px 18px;border-radius:16px;background:#e4edf5;font-weight:700;font-size:clamp(17px,1.4vw,22px)}.chip[aria-pressed=true]{background:var(--tinta);color:#fff}
+.kelas .main{display:grid;gap:clamp(8px,1vw,14px);padding-bottom:clamp(14px,1.6vw,24px)}
+.kelas .main>:not(.atas){margin:0 clamp(14px,1.8vw,28px)}
+.kelas .atas{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:stretch}.kelas .atas .gbr{height:100%;min-height:clamp(150px,27vh,300px)}.kelas .atas .teks{align-content:center;padding:clamp(12px,1.6vw,26px)}
+.kelas .atas .teks p{font-size:clamp(18px,1.75vw,30px);line-height:1.3}.kelas .atas .teks h2{font-size:clamp(25px,2.9vw,50px)}
+.kelas .balas:empty,.kelas .bantu:empty{display:none}.kelas .balasan{background:#fff3c4}.kelas .balasan b{font-size:clamp(23px,2vw,34px)}.kelas .balasan p{font-size:clamp(17px,1.5vw,25px)}.kelas .diskusi{font-weight:800}
+.tims{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.tims.n1{grid-template-columns:minmax(0,1fr)}
+.tim{border-radius:22px;padding:9px 11px 13px;display:grid;gap:7px;background:var(--w1);border:4px solid transparent}.n1 .tim{padding:0;background:none}
+.t0{--w:#c62c3f;--w1:#fde3e4}.t1{--w:#1f63b5;--w1:#dfecfb}.t2{--w:#1b7a38;--w1:#def3e2}.t3{--w:#6a3fb0;--w1:#ebe2f9}
+.tim .nama{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:clamp(18px,1.5vw,25px);color:var(--w)}.tim .nama b{background:var(--w);color:#fff;border-radius:14px;min-width:38px;padding:1px 10px;text-align:center}
+.tim .pilih{margin:0;gap:9px}.tim .pilih .btn{min-height:clamp(52px,7.4vh,78px);font-size:clamp(19px,1.7vw,29px)}.tim .pilih svg{width:26px;height:26px}
+.tim.sudah .btn[aria-pressed=false]{opacity:.32;box-shadow:none}.tim .btn:disabled{cursor:default}
+.tim.tepat{border-color:var(--hijau)}.tim.meleset{opacity:.75}.n1 .tim.tepat{border-color:transparent}
+/* setelah jawaban dibuka, cukup tampilkan pilihan tiap tim */
+.tims:not(.n1) .tepat .pilih,.tims:not(.n1) .meleset .pilih{grid-template-columns:minmax(0,1fr)}.tims:not(.n1) .tepat [aria-pressed=false],.tims:not(.n1) .meleset [aria-pressed=false]{display:none}.tepat .pilih .btn.btn,.meleset .pilih .btn.btn{min-height:46px}
+.bantu{text-align:center;font-weight:700;font-size:clamp(16px,1.3vw,21px)}
+.bawah{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.bawah .btn{font-size:clamp(20px,1.7vw,28px)}.kelas .btn:disabled:not([aria-pressed]){opacity:.45;cursor:not-allowed}
+.bawah .putih{box-shadow:inset 0 0 0 3px var(--tinta)}
+.waktu{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;border-radius:22px;background:var(--tinta);color:#fff;font-weight:800;font-size:22px}.waktu b{font-size:42px;line-height:1;min-width:1.2em;text-align:center;color:var(--kuning)}
+.papan{display:grid;gap:10px}.papan>div{display:grid;grid-template-columns:minmax(96px,170px) minmax(0,1fr) 44px;gap:12px;align-items:center;font-weight:800;font-size:clamp(19px,1.7vw,28px)}.papan span{color:var(--w)}.papan i{height:clamp(28px,4vh,44px);border-radius:14px;background:var(--w1);overflow:hidden;display:block}.papan u{display:block;height:100%;background:var(--w);border-radius:14px}
+.kelas .akhir h3{font-size:clamp(20px,1.7vw,28px)}
+.tegak .kelas .atas{grid-template-columns:minmax(0,1fr)}.tegak .kelas .atas .gbr{height:clamp(96px,17vh,210px);min-height:0}
+@media(max-width:430px){.tim .pilih .btn{font-size:17px;padding:6px 3px;gap:4px}.tims:not(.n1) .pilih svg{display:none}.n1 .tim .pilih .btn{font-size:22px}.papan>div{grid-template-columns:minmax(0,92px) minmax(0,1fr) 28px}[data-aksi=layarpenuh]{display:none}.tim .nama{font-size:16px}.tims{gap:7px}.tim{padding:6px 6px 10px}}
+@media(max-height:480px){body:not(.tegak) .kelas .atas .gbr{min-height:104px;height:100%}body:not(.tegak) .kelas .atas .teks p{font-size:16px}body:not(.tegak) .kelas .atas .teks h2{font-size:21px}body:not(.tegak) .tims:not(.n1) .pilih svg{display:none}body:not(.tegak) .tim .pilih .btn{min-height:46px;font-size:18px;padding:4px}body:not(.tegak) .kelas .atur{padding:12px 16px;gap:8px}body:not(.tegak) .chip{min-height:44px;font-size:16px;padding:4px 13px}}

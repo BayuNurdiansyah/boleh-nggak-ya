@@ -47,7 +47,11 @@ export function panggang(akar: Object3D, bahan: Material, bayangan: boolean): vo
         if (a.userData.faset) g.computeVertexNormals();
         warna.set(a.userData.warna as number);
         const n = g.attributes.position.count, c = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) c.set([warna.r, warna.g, warna.b], i * 3);
+        const di = a.userData.warnaDi as ((x: number, y: number, z: number) => number) | undefined, asal = di && ((a.geometry as BufferGeometry).index ? (a.geometry as BufferGeometry).toNonIndexed() : (a.geometry as BufferGeometry)).attributes.position;
+        for (let i = 0; i < n; i++) {
+          if (di && asal && i % 3 === 0) { const r = (k: 'getX' | 'getY' | 'getZ') => (asal[k](i) + asal[k](i + 1) + asal[k](i + 2)) / 3; warna.set(di(r('getX'), r('getY'), r('getZ'))); }
+          c.set([warna.r, warna.g, warna.b], i * 3);
+        }
         g.setAttribute('color', new BufferAttribute(c, 3));
         geo.push(g); buang.push(a);
       }

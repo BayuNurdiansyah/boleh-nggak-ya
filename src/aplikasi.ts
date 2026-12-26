@@ -1,20 +1,24 @@
 // Penghubung aturan main, layar, panggung, dan suara.
 import { gsap } from 'gsap';
+import { setBahasa, t, type KodeBahasa } from './bahasa';
+import { adaBarang, BARANG, barangBaru, gantiDandanan, terbukaBarang, type IdBarang } from './data/lemari';
 import { pulau, PULAU_AKHIR, type IdPulau } from './data/pulau';
-import { soalSekarang, bintangSesi, buatSesi, catatHasil, catatJawaban, jawab, maju, selesai, sudahDijawab, terbuka, type Sesi } from './inti/permainan';
+import { soalSekarang, bintangSesi, buatSesi, catatHasil, catatJawaban, jawab, maju, selesai, sudahDijawab, terbuka, totalBintang, type Sesi } from './inti/permainan';
 import { KEMAJUAN_AWAL, muat, simpan, type Kemajuan } from './inti/simpanan';
 import type { Jawaban } from './data/soal';
 import { catatan, fokus, fokusSoal, konfeti, satu } from './layar/alat';
-import { JUMLAH_KENALAN, layarAwal, layarKenalan } from './layar/awal';
-import { layarHasil, layarSertifikat, NAMA_CADANGAN } from './layar/hasil';
+import { layarAwal, layarKenalan } from './layar/awal';
+import { layarHasil, layarSertifikat } from './layar/hasil';
+import type { ModeKelas } from './layar/kelas';
 import { gambarKepala } from './layar/kepala';
+import { layarLemari, segarkanLemari } from './layar/lemari';
 import { layarPeta, taruhLabel } from './layar/peta';
 import { layarSoal, teksBacaan } from './layar/soal';
 import { panggung, tanpaGerak } from './panggung';
 import { efek, setBunyi } from './suara/efek';
 import { bacakan, diam } from './suara/pembaca';
 
-export type Layar = 'awal' | 'kenalan' | 'peta' | 'soal' | 'hasil' | 'sertifikat';
+export type Layar = 'awal' | 'kenalan' | 'peta' | 'soal' | 'hasil' | 'sertifikat' | 'lemari' | 'kelas';
 const LANGIT = '#2ba8e8';
 const jeda = (d: number, f: () => void) => gsap.delayedCall(tanpaGerak ? 0 : d, f);
 
@@ -23,36 +27,43 @@ export class Aplikasi {
   sesi: Sesi | null = null;
   layar: Layar = 'awal';
   langkah = 0;
+  /** Barang lemari yang baru terbuka di hasil terakhir */
+  hadiah: IdBarang[] = [];
+  kelas: ModeKelas | null = null;
   /** Menahan pencetan selama perpindahan layar */
   private sibuk = false;
 
-  mulai(): void {
-    setBunyi(this.data.bunyi);
+  async mulai(): Promise<void> {
+    setBunyi(this.data.bunyi); panggung.dandani(this.data.dandanan);
+    await setBahasa(this.data.bahasa).catch(() => { /* berkas bahasa gagal dimuat: tetap pakai bahasa Indonesia */ });
     this.tampil('awal'); panggung.suasana('sapa');
     void panggung.mulai(this.data.grafis);
     gsap.ticker.add(() => { if (this.layar === 'peta') taruhLabel(); });
     document.addEventListener('click', (e) => this.klik(e));
     document.addEventListener('keydown', (e) => this.tombol(e));
     document.addEventListener('input', (e) => {
-      const t = e.target as HTMLInputElement; if (t.id !== 'nama') return;
-      this.ubah({ nama: t.value }); satu('#namaSertifikat')!.textContent = t.value.trim() || NAMA_CADANGAN;
+      const e2 = e.target as HTMLInputElement; if (e2.id !== 'nama') return;
+      this.ubah({ nama: e2.value }); satu('#namaSertifikat')!.textContent = e2.value.trim() || t.sertifikat.cadangan;
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) diam(); });
   }
 
   ubah(k: Partial<Kemajuan>): void { this.data = { ...this.data, ...k }; simpan(this.data); }
   hapusKemajuan(): void {
-    const { bunyi, bacakan: b, grafis } = this.data;
-    this.data = { ...KEMAJUAN_AWAL, bunyi, bacakan: b, grafis, sudahKenalan: true }; simpan(this.data);
+    const { bunyi, bacakan: b, grafis, bahasa } = this.data;
+    this.data = { ...KEMAJUAN_AWAL, bunyi, bacakan: b, grafis, bahasa, sudahKenalan: true }; simpan(this.data); panggung.dandani({});
   }
   bacakan(teks: string): void { const p = bacakan(teks); if (p) catatan(p); }
 
+  segarkanKepala(): void { gambarKepala(this); }
+
   tampil(l: Layar): void {
+    if (l !== 'kelas') { this.kelas?.tutup(); this.kelas = null; }
     this.layar = l; diam(); gambarKepala(this);
     const langit = l === 'sertifikat' ? pulau(PULAU_AKHIR).langit : (l === 'soal' || l === 'hasil') && this.sesi ? pulau(this.sesi.pulau).langit : LANGIT;
     document.body.style.backgroundColor = langit;
     const tetap = l === 'soal' && this.sesi !== null && sudahDijawab(this.sesi);
-    ({ awal: layarAwal, kenalan: layarKenalan, peta: layarPeta, soal: layarSoal, hasil: layarHasil, sertifikat: layarSertifikat })[l](this);
+    ({ awal: layarAwal, kenalan: layarKenalan, peta: layarPeta, soal: layarSoal, hasil: layarHasil, sertifikat: layarSertifikat, lemari: layarLemari, kelas: () => this.kelas?.gambar() })[l](this);
     if (!tetap) scrollTo(0, 0);
     if (l === 'soal' && this.data.bacakan) { const s = this.sesi; jeda(0.5, () => { if (this.layar === 'soal' && this.sesi === s && s) this.bacakan(teksBacaan(this)); }); }
   }
@@ -76,7 +87,7 @@ export class Aplikasi {
   }
   private kePulau(id: IdPulau): void {
     if (!terbuka(id, this.data)) {
-      efek.salah(); catatan('Selesaikan empat pulau lain dulu, ya!'); if (!tanpaGerak) gsap.fromTo(`.label[data-pulau=${id}] b`, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,.25)' });
+      efek.salah(); catatan(t.peta.pesanKunci); if (!tanpaGerak) gsap.fromTo(`.label[data-pulau=${id}] b`, { x: -9 }, { x: 0, duration: 0.5, ease: 'elastic.out(1,.25)' });
       return;
     }
     void this.ganti(async () => {
@@ -86,6 +97,27 @@ export class Aplikasi {
       await panggung.pindah('main', id);
       this.tampil('soal'); fokusSoal();
     });
+  }
+
+  private keAwal(): void {
+    void this.ganti(() => {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      panggung.mahkota(false); panggung.suasana('sapa'); void panggung.pindah('awal'); this.tampil('awal');
+    });
+  }
+  private keLemari(): void {
+    void this.ganti(() => { efek.klik(); panggung.mahkota(false); panggung.suasana('tanya'); void panggung.pindah('awal'); this.tampil('lemari'); });
+  }
+  private pakaiBarang(b: IdBarang): void {
+    const n = totalBintang(this.data);
+    if (!terbukaBarang(b, n)) { efek.salah(); catatan(t.lemari.kurang(BARANG[b].butuh - n)); return; }
+    this.ubah({ dandanan: gantiDandanan(this.data.dandanan, b) }); panggung.dandani(this.data.dandanan);
+    efek.benar(); panggung.suasana('senang'); segarkanLemari(this); satu(`[data-barang=${b}]`)?.focus({ preventScroll: true });
+  }
+  private async gantiBahasa(b: KodeBahasa): Promise<void> {
+    if (b === this.data.bahasa) return;
+    try { await setBahasa(b); } catch { catatan(t.ortu.gagal); return; }
+    this.ubah({ bahasa: b }); efek.klik(); this.tampil(this.layar); satu(`[data-bahasa=${b}]`)?.focus({ preventScroll: true });
   }
 
   private jawab(j: Jawaban): void {
@@ -109,7 +141,7 @@ export class Aplikasi {
   private async lanjut(): Promise<void> {
     const s = this.sesi; if (!s || this.sibuk || !sudahDijawab(s)) return;
     if (selesai(s)) {
-      const b = bintangSesi(s); this.ubah(catatHasil(this.data, s));
+      const b = bintangSesi(s), dulu = totalBintang(this.data); this.ubah(catatHasil(this.data, s)); this.hadiah = barangBaru(dulu, totalBintang(this.data));
       await this.ganti(() => {
         panggung.suasana(b ? 'senang' : 'sedih'); this.tampil('hasil');
         for (let k = 0; k < b; k++) jeda(0.45 + k * 0.28, () => efek.bintang(k));
@@ -123,26 +155,33 @@ export class Aplikasi {
   }
 
   private klik(e: Event): void {
-    const t = (e.target as Element).closest<HTMLElement>('button'); if (!t || this.sibuk) return;
-    if (t.dataset.pulau) return this.kePulau(t.dataset.pulau as IdPulau);
-    switch (t.dataset.aksi) {
+    const e2 = (e.target as Element).closest<HTMLElement>('button'); if (!e2 || this.sibuk) return;
+    if (this.layar === 'kelas' && this.kelas?.klik(e2)) return;
+    if (adaBarang(e2.dataset.barang)) return this.pakaiBarang(e2.dataset.barang);
+    if (e2.dataset.pulau) return this.kePulau(e2.dataset.pulau as IdPulau);
+    switch (e2.dataset.aksi) {
       case 'mulai':
         if (this.data.sudahKenalan) { void this.kePeta(); break; }
         efek.klik(); this.langkah = 0; void this.ganti(() => { this.tampil('kenalan'); fokus('kenal'); }); break;
       case 'kenal':
         efek.klik();
-        if (++this.langkah < JUMLAH_KENALAN) { void this.ganti(() => { panggung.suasana('senang'); this.tampil('kenalan'); fokus('kenal'); }); break; }
+        if (++this.langkah < t.kenalan.length) { void this.ganti(() => { panggung.suasana('senang'); this.tampil('kenalan'); fokus('kenal'); }); break; }
         this.ubah({ sudahKenalan: true }); void this.kePeta(); break;
       case 'peta': void this.kePeta(); break;
-      case 'boleh': case 'jangan': this.jawab(t.dataset.aksi); break;
+      case 'boleh': case 'jangan': this.jawab(e2.dataset.aksi); break;
       case 'lanjut': void this.lanjut(); break;
       case 'dengar': this.bacakan(teksBacaan(this)); break;
       case 'bunyi': this.ubah({ bunyi: !this.data.bunyi }); setBunyi(this.data.bunyi); efek.klik(); gambarKepala(this); fokus('bunyi'); break;
       case 'bacakan': {
-        const n = !this.data.bacakan; this.ubah({ bacakan: n }); t.textContent = `Dibacakan: ${n ? 'nyala' : 'mati'}`; t.setAttribute('aria-pressed', String(n));
-        if (n) this.bacakan('Aku akan membacakan ceritanya.'); else diam(); break;
+        const n = !this.data.bacakan; this.ubah({ bacakan: n }); e2.textContent = t.awal.dibacakan(n); e2.setAttribute('aria-pressed', String(n));
+        if (n) this.bacakan(t.awal.contohBaca); else diam(); break;
       }
-      case 'orangtua': diam(); void import('./layar/orangtua').then((m) => m.bukaOrangtua(this)).catch(() => catatan('Halaman belum bisa dibuka. Cek internet, lalu coba lagi.')); break;
+      case 'orangtua': diam(); void import('./layar/orangtua').then((m) => m.bukaOrangtua(this)).catch(() => catatan(t.ortu.gagal)); break;
+      case 'bahasa': void this.gantiBahasa(e2.dataset.bahasa as KodeBahasa); break;
+      case 'lemari': this.keLemari(); break;
+      case 'keawal': this.keAwal(); break;
+      case 'layarpenuh': if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen?.().catch(() => { /* ditolak browser */ }); break;
+      case 'kelas': void import('./layar/kelas').then((m) => this.ganti(() => { efek.klik(); this.kelas = new m.ModeKelas(this); this.tampil('kelas'); void panggung.pindah('main', 'teman'); })).catch(() => catatan(t.ortu.gagal)); break;
       case 'sertifikat': void this.ganti(() => { panggung.mahkota(true); panggung.suasana('senang'); this.tampil('sertifikat'); efek.menang(); jeda(0.5, () => void konfeti('pesta', 0, 0, 3)); }); break;
     }
   }
@@ -150,7 +189,7 @@ export class Aplikasi {
   private tombol(e: KeyboardEvent): void {
     if (e.key === 'Escape' && satu('#orangtua')) { satu('#orangtua [data-aksi=tutup]')?.click(); return; }
     if (satu('#orangtua') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === 'ArrowLeft' || e.key === '1') this.jawab('boleh');
-    else if (e.key === 'ArrowRight' || e.key === '2') this.jawab('jangan');
+    const j = e.key === 'ArrowLeft' || e.key === '1' ? 'boleh' : e.key === 'ArrowRight' || e.key === '2' ? 'jangan' : null;
+    if (j) { if (this.layar === 'kelas') this.kelas?.tombol(j); else this.jawab(j); }
   }
 }
