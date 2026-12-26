@@ -1,0 +1,17 @@
+.dunia2d{position:absolute;top:0;left:0;width:100%;height:100%}
+.lapis{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0}
+.pulau2d{position:absolute}.pulau2d svg{position:absolute;left:-200px;top:-200px;width:400px;height:480px;overflow:visible;animation:melayang 3.6s ease-in-out infinite alternate}
+.pulau2d:nth-child(2n) svg{animation-delay:-1.4s}.pulau2d:nth-child(3n) svg{animation-delay:-2.3s}
+@keyframes melayang{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
+.koin{transform-box:fill-box;transform-origin:50% 50%;animation:putar 1.8s linear infinite}@keyframes putar{50%{transform:scaleX(.1)}}
+.momo2d{position:absolute;transform-origin:0 -80px}.badan2d{position:absolute;left:-80px;top:-160px;width:160px;height:179px;transform-origin:50% 94%}
+.badan2d svg{width:100%;height:100%;overflow:visible;animation:melayang 2s ease-in-out infinite alternate}
+.badan2d .m,.badan2d .mk{display:none}.s-tanya .tanya,.s-sapa .senang,.s-senang .senang,.s-sedih .sedih{display:inline}.raja .mk{display:inline}
+.badan2d .ln{transform-box:fill-box;transition:transform .3s}.l1{transform-origin:80% 0}.l2{transform-origin:20% 0}
+.s-senang .l1{transform:rotate(125deg)}.s-senang .l2{transform:rotate(-125deg)}.s-sapa .l2{animation:lambai .5s ease-in-out infinite alternate}@keyframes lambai{from{transform:rotate(-105deg)}to{transform:rotate(-145deg)}}
+.mt{transform-box:fill-box;transform-origin:50% 50%;animation:kedip 4s infinite}@keyframes kedip{0%,95%,100%{transform:none}97%{transform:scaleY(.08)}}
+.badan2d .air{animation:jatuh 1.2s ease-in infinite}
+.awan{position:absolute;width:150px;height:44px;border-radius:30px;background:#fff;opacity:.9;animation:geser 60s linear infinite}.awan::before,.awan::after{content:"";position:absolute;background:#fff;border-radius:50%}.awan::before{width:66px;height:66px;left:26px;top:-32px}.awan::after{width:48px;height:48px;left:78px;top:-20px}
+.a1{top:16%}.a2{top:42%;animation-delay:-24s;animation-duration:76s;transform:scale(.7)}.a3{top:70%;animation-delay:-44s;animation-duration:88s}
+@keyframes geser{from{transform:translateX(-180px)}to{transform:translateX(calc(100vw + 40px))}}
+.jeda *{animation-play-state:paused!important}

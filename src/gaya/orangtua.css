@@ -1,0 +1,12 @@
+#orangtua{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.5}
+#orangtua>*{padding:clamp(22px,3.4vw,44px) max(18px,calc((100vw - 1080px)/2))}
+#orangtua .kop{background:var(--oranye);display:grid;gap:8px;padding-top:calc(22px + var(--atas))}#orangtua .kop h2{font-size:clamp(34px,5vw,56px)}#orangtua .kop p{font-size:19px;font-weight:700;max-width:36em}#orangtua .kop .pil{justify-self:start}
+#orangtua h3{font-size:clamp(23px,2.6vw,30px);margin-bottom:10px}
+#orangtua .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(24px,4vw,56px)}
+#orangtua ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+#orangtua .obrolan{background:#fff3c4}#orangtua .obrolan li{background:#fff;border-radius:16px;padding:11px 16px}#orangtua li b{font-weight:800;display:block;line-height:1.25}
+#orangtua .cek label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:5px 0;cursor:pointer}#orangtua input[type=checkbox]{width:26px;height:26px;accent-color:var(--hijau);flex:none;margin:1px 0 0}
+#orangtua .darurat{background:var(--tinta);color:#fff}#orangtua .darurat a{color:var(--kuning);font-weight:800}#orangtua ol{margin:0;padding-left:22px;display:grid;gap:6px}
+#orangtua .kecil{font-size:15px;margin-top:10px}
+#orangtua .atur{background:#eaf5fc;padding-bottom:calc(36px + var(--bawah))}#orangtua .atur>p{margin:10px 0 14px}#orangtua .atur .btn{font-size:18px;min-height:52px}#orangtua .atur .pucat{background:#fff}
+#orangtua .grafis{display:flex;gap:12px;align-items:center;font-weight:700}#orangtua select{font-size:17px;font-weight:700;min-height:48px;border:3px solid #b9c5d3;border-radius:14px;padding:4px 12px;background:#fff}

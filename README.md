@@ -1,0 +1,64 @@
+# Boleh Nggak, Ya?
+
+Game edukasi web untuk anak SD. Anak membantu Momo memilih mana yang **boleh** dan mana yang **jangan** saat main internet dan game online.
+
+- 5 pulau, 42 soal bergambar, suara pembaca, sertifikat, dan halaman orang tua
+- Tanpa akun, tanpa iklan, tanpa server. Kemajuan hanya tersimpan di perangkat anak
+- Bisa dipasang di layar utama dan dimainkan tanpa internet setelah dibuka sekali
+
+## Menjalankan
+
+Butuh Node.js 20 atau lebih baru.
+
+```bash
+npm install
+npm run dev      # mode pengembangan
+npm test         # tes aturan main dan bank soal
+npm run build    # hasil siap deploy di folder dist/
+npm run preview  # mencoba hasil build
+```
+
+## Deploy
+
+**Vercel:** unggah folder ini ke GitHub, lalu *Add New > Project* dan pilih repositorinya. Pengaturan sudah ada di `vercel.json`. Bisa juga langsung dari terminal dengan `npx vercel --prod`.
+
+**VPS (aaPanel/Nginx):** isi folder `dist/` cukup ditaruh sebagai situs statis. Wajib HTTPS supaya mode offline aktif.
+
+```nginx
+location /assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+location = /sw.js { add_header Cache-Control "no-cache"; }
+```
+
+## Struktur
+
+```
+src/
+  data/        bank soal dan daftar pulau (ubah isi game di sini)
+  inti/        aturan main dan penyimpanan, tidak menyentuh layar
+  gambar/      ilustrasi SVG
+  panggung/    dunia game: 3D (Three.js) dan 2D (SVG), berbagi kamera dan gerakan
+  layar/       awal, peta, soal, hasil, sertifikat, orang tua
+  suara/       efek suara dan pembaca cerita
+  aplikasi.ts  penghubung semuanya
+tests/         tes otomatis
+```
+
+## Menambah soal
+
+1. Tulis soal baru di `src/data/soal.ts`, lengkap dengan alasan dan gambarnya.
+2. Tambahkan id-nya ke salah satu pulau di `src/data/pulau.ts`.
+3. Jalankan `npm test`. Tes akan menolak soal yang terlalu panjang atau belum masuk pulau.
+
+## Tingkat tampilan
+
+| Tingkat | Dipakai saat | Isi |
+|---|---|---|
+| 3D penuh | laptop dan komputer | bayangan, bulu 15 lapis, mengikuti kecepatan layar |
+| 3D ringan | HP dan tablet | tanpa bayangan langsung, bulu 7 lapis, 30 bingkai per detik |
+| 2D | tanpa WebGL, RAM 1 GB, atau mode hemat data | SVG dan CSS |
+
+Pemilihannya otomatis. Kalau perangkat ternyata tersendat, tampilan turun satu tingkat sendiri. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.
+
+## Lisensi pihak ketiga
+
+Three.js (MIT), canvas-confetti (ISC), font Baloo 2 (OFL 1.1), GSAP (lisensi standar GSAP, gratis untuk proyek ini).
