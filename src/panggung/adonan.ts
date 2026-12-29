@@ -26,6 +26,8 @@ export function kelompok(induk: Object3D, x = 0, y = 0, z = 0, putarY = 0): Grou
 export function bentuk(geo: BufferGeometry, warna: number, x: number, y: number, z: number, induk: Object3D, faset = false): Mesh {
   const m = new Mesh(geo, POLOS); m.position.set(x, y, z); m.userData = { warna, faset }; induk.add(m); return m;
 }
+/** Menentukan jenis permukaan, lihat ZAT di bahan.ts */
+export const zat = <T extends Mesh>(m: T, z: number): T => { m.userData.zat = z; return m; };
 export const bola = (r: number, c: number, x: number, y: number, z: number, i: Object3D, halus = false) => { const o = bentuk(halus ? G.bolaHalus : G.bola, c, x, y, z, i); o.scale.setScalar(r); return o; };
 export const batu = (r: number, c: number, x: number, y: number, z: number, i: Object3D) => { const o = bentuk(G.batu, c, x, y, z, i, true); o.scale.setScalar(r); return o; };
 export const kotak = (a: number, b: number, d: number, c: number, x: number, y: number, z: number, i: Object3D) => { const o = bentuk(G.kotak, c, x, y, z, i); o.scale.set(a, b, d); return o; };
@@ -46,13 +48,9 @@ export function panggang(akar: Object3D, bahan: Material, bayangan: boolean): vo
         g.applyMatrix4(new Matrix4().multiplyMatrices(balik, a.matrixWorld));
         if (a.userData.faset) g.computeVertexNormals();
         warna.set(a.userData.warna as number);
-        const n = g.attributes.position.count, c = new Float32Array(n * 3);
-        const di = a.userData.warnaDi as ((x: number, y: number, z: number) => number) | undefined, asal = di && ((a.geometry as BufferGeometry).index ? (a.geometry as BufferGeometry).toNonIndexed() : (a.geometry as BufferGeometry)).attributes.position;
-        for (let i = 0; i < n; i++) {
-          if (di && asal && i % 3 === 0) { const r = (k: 'getX' | 'getY' | 'getZ') => (asal[k](i) + asal[k](i + 1) + asal[k](i + 2)) / 3; warna.set(di(r('getX'), r('getY'), r('getZ'))); }
-          c.set([warna.r, warna.g, warna.b], i * 3);
-        }
-        g.setAttribute('color', new BufferAttribute(c, 3));
+        const n = g.attributes.position.count, siap = g.getAttribute('color') as BufferAttribute | undefined;
+        if (!siap) { const c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set([warna.r, warna.g, warna.b], i * 3); g.setAttribute('color', new BufferAttribute(c, 3)); }
+        g.setAttribute('zat', new BufferAttribute(new Float32Array(n).fill((a.userData.zat as number | undefined) ?? 0), 1));
         geo.push(g); buang.push(a);
       }
       telusuri(a);

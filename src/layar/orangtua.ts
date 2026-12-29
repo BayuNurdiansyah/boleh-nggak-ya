@@ -16,6 +16,9 @@ const GRAFIS: Grafis[] = ['auto', 'indah', 'ringan', '2d'];
 const tautan = (u: string, x: string) => `<a href="${u}" rel="noopener">${x}</a>`;
 const cek = (id: string, data: string, nyala: boolean, teks: string) => `<li><label><input type="checkbox" id="${id}" ${data} ${nyala ? 'checked' : ''}><span>${teks}</span></label></li>`;
 
+/** Halaman di belakang tidak bisa difokus selama halaman orang tua terbuka */
+const belakang = (mati: boolean) => ['#kepala', '#isi'].forEach((s) => satu(s)?.toggleAttribute('inert', mati));
+
 export function bukaOrangtua(a: Aplikasi): void {
   satu('#orangtua')?.remove(); panggung.jeda(true);
   const k = a.data, sulit = soalTersulit(k), d = document.createElement('div');
@@ -48,12 +51,12 @@ export function bukaOrangtua(a: Aplikasi): void {
     }
   });
   document.body.append(d);
-  document.body.classList.add('terkunci');
+  document.body.classList.add('terkunci'); belakang(true);
   if (!tanpaGerak) gsap.from(d, { yPercent: 100, duration: 0.5, ease: 'power3.out', clearProps: 'transform' });
   fokus('tutup');
 }
 export function tutupOrangtua(a: Aplikasi): void {
   const d = satu('#orangtua'); if (!d) return;
-  document.body.classList.remove('terkunci'); panggung.jeda(false); a.tampil('peta'); fokus('orangtua');
+  document.body.classList.remove('terkunci'); belakang(false); panggung.jeda(false); a.tampil('peta'); fokus('orangtua');
   gsap.to(d, { yPercent: 100, duration: tanpaGerak ? 0 : 0.4, ease: 'power3.in', onComplete: () => d.remove() });
 }

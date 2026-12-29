@@ -14,6 +14,14 @@ function kartuGrafis(): { ada: boolean; lunak: boolean } {
   } catch { return { ada: false, lunak: false }; }
 }
 
+// Tingkat yang ternyata terlalu berat diingat seminggu, supaya tidak tersendat lagi tiap kali dibuka
+const KUNCI = 'boleh-nggak-ya-tingkat', SEMINGGU = 6048e5;
+export function ingatTingkat(t: Tingkat): void { try { localStorage.setItem(KUNCI, `${t} ${Date.now()}`); } catch { /* mode privat */ } }
+function batasTingkat(t: Tingkat): Tingkat {
+  try { const [n, w] = (localStorage.getItem(KUNCI) ?? '').split(' '); if (Date.now() - Number(w) < SEMINGGU && (n === '2d' || (n === 'ringan' && t === 'indah'))) return n; } catch { /* mode privat */ }
+  return t;
+}
+
 export function pilihTingkat(pilihan: Grafis): Tingkat {
   if (pilihan === '2d') return '2d';
   const gpu = kartuGrafis();
@@ -22,7 +30,8 @@ export function pilihTingkat(pilihan: Grafis): Tingkat {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   const ram = nav.deviceMemory ?? 8, inti = navigator.hardwareConcurrency || 4;
   if (gpu.lunak || ram <= 1 || nav.connection?.saveData) return '2d';
-  if (ram <= 4 || inti <= 4 || matchMedia('(pointer:coarse)').matches) return 'ringan';
-  return 'indah';
+  // HP baru sanggup tampilan penuh, HP lama memakai yang ringan. Kalau meleset, panggung turun tingkat sendiri.
+  const hp = matchMedia('(pointer:coarse)').matches;
+  return batasTingkat(ram <= 4 || inti <= (hp ? 5 : 2) ? 'ringan' : 'indah');
 }
 export const turunkan = (t: Tingkat): Tingkat => (t === 'indah' ? 'ringan' : '2d');

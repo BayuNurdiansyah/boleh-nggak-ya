@@ -15,6 +15,7 @@ import { layarLemari, segarkanLemari } from './layar/lemari';
 import { layarPeta, taruhLabel } from './layar/peta';
 import { layarSoal, teksBacaan } from './layar/soal';
 import { panggung, tanpaGerak } from './panggung';
+import { muatVersiBaru } from './pasang';
 import { efek, setBunyi } from './suara/efek';
 import { bacakan, diam } from './suara/pembaca';
 
@@ -45,6 +46,7 @@ export class Aplikasi {
       const e2 = e.target as HTMLInputElement; if (e2.id !== 'nama') return;
       this.ubah({ nama: e2.value }); satu('#namaSertifikat')!.textContent = e2.value.trim() || t.sertifikat.cadangan;
     });
+    addEventListener('popstate', () => this.mundur());
     document.addEventListener('visibilitychange', () => { if (document.hidden) diam(); });
   }
 
@@ -59,13 +61,27 @@ export class Aplikasi {
 
   tampil(l: Layar): void {
     if (l !== 'kelas') { this.kelas?.tutup(); this.kelas = null; }
-    this.layar = l; diam(); gambarKepala(this);
+    this.layar = l; diam(); this.catatRiwayat(); if (l === 'awal' && muatVersiBaru()) return; gambarKepala(this);
     const langit = l === 'sertifikat' ? pulau(PULAU_AKHIR).langit : (l === 'soal' || l === 'hasil') && this.sesi ? pulau(this.sesi.pulau).langit : LANGIT;
     document.body.style.backgroundColor = langit;
     const tetap = l === 'soal' && this.sesi !== null && sudahDijawab(this.sesi);
     ({ awal: layarAwal, kenalan: layarKenalan, peta: layarPeta, soal: layarSoal, hasil: layarHasil, sertifikat: layarSertifikat, lemari: layarLemari, kelas: () => this.kelas?.gambar() })[l](this);
     if (!tetap) scrollTo(0, 0);
     if (l === 'soal' && this.data.bacakan) { const s = this.sesi; jeda(0.5, () => { if (this.layar === 'soal' && this.sesi === s && s) this.bacakan(teksBacaan(this)); }); }
+  }
+
+  /** Satu langkah riwayat browser selama tidak di halaman awal, supaya tombol kembali HP tidak langsung menutup game */
+  private catatRiwayat(paksa = false): void {
+    try {
+      const ada = (history.state as { bny?: number } | null)?.bny === 1;
+      if (this.layar === 'awal') { if (ada) history.back(); } else if (!ada || paksa) history.pushState({ bny: 1 }, '');
+    } catch { /* halaman yang melarang riwayat */ }
+  }
+  private mundur(): void {
+    if (this.layar === 'awal' || (history.state as { bny?: number } | null)?.bny === 1) return;
+    const tutup = satu('#orangtua [data-aksi=tutup]');
+    if (tutup || this.sibuk) { this.catatRiwayat(true); tutup?.click(); return; }
+    if (this.layar === 'peta' || this.layar === 'kenalan' || this.layar === 'kelas') this.keAwal(); else void this.kePeta();
   }
 
   /** Mengosongkan layar lama, lalu menjalankan langkah berikutnya */

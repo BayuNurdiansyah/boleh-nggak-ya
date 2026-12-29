@@ -6,7 +6,7 @@
 .koin{transform-box:fill-box;transform-origin:50% 50%;animation:putar 1.8s linear infinite}@keyframes putar{50%{transform:scaleX(.1)}}
 .momo2d{position:absolute;transform-origin:0 -80px}.badan2d{position:absolute;left:-80px;top:-160px;width:160px;height:179px;transform-origin:50% 94%}
 .badan2d svg{width:100%;height:100%;overflow:visible;animation:melayang 2s ease-in-out infinite alternate}
-.badan2d .m,.badan2d .br,.p-wisuda .td,.p-caping .td,.p-kaus .pr,.p-lurik .pr{display:none}.s-tanya .tanya,.s-sapa .senang,.s-senang .senang,.s-sedih .sedih{display:inline}.p-caping .br-caping,.p-blangkon .br-blangkon,.p-wisuda .br-wisuda,.p-mahkota .br-mahkota,.p-kaus .br-kaus,.p-lurik .br-lurik,.p-jubah .br-jubah,.p-bulat .br-bulat,.p-hitam .br-hitam{display:inline}
+.badan2d .m,.badan2d .br,.p-caping .td,.p-kaus .pr,.p-lurik .pr{display:none}.s-tanya .tanya,.s-sapa .senang,.s-senang .senang,.s-sedih .sedih{display:inline}.p-caping .br-caping,.p-blangkon .br-blangkon,.p-wisuda .br-wisuda,.p-mahkota .br-mahkota,.p-kaus .br-kaus,.p-lurik .br-lurik,.p-jubah .br-jubah,.p-bulat .br-bulat,.p-hitam .br-hitam{display:inline}
 .badan2d .ln{transform-box:fill-box;transition:transform .3s}.l1{transform-origin:80% 0}.l2{transform-origin:20% 0}
 .s-senang .l1{transform:rotate(125deg)}.s-senang .l2{transform:rotate(-125deg)}.s-sapa .l2{animation:lambai .5s ease-in-out infinite alternate}@keyframes lambai{from{transform:rotate(-105deg)}to{transform:rotate(-145deg)}}
 .mt{transform-box:fill-box;transform-origin:50% 50%;animation:kedip 4s infinite}@keyframes kedip{0%,95%,100%{transform:none}97%{transform:scaleY(.08)}}

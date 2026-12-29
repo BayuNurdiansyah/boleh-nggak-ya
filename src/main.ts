@@ -4,5 +4,6 @@ import './gaya/panggung2d.css';
 import { Aplikasi } from './aplikasi';
 import { siapkanOffline } from './pasang';
 
-void new Aplikasi().mulai();
-siapkanOffline();
+const a = new Aplikasi();
+void a.mulai();
+siapkanOffline(() => a.layar === 'awal');

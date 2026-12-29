@@ -6,8 +6,8 @@ let daftar: SpeechSynthesisVoice[] = [];
 const muatDaftar = () => { daftar = speechSynthesis.getVoices(); };
 if (ada) { muatDaftar(); speechSynthesis.addEventListener?.('voiceschanged', muatDaftar); }
 const suaraUntuk = (pola: RegExp) => daftar.find((x) => pola.test(x.lang));
-/** Suara sesuai bahasa. Jawa boleh memakai suara Indonesia, Inggris tidak karena lafalnya jauh berbeda. */
-const pilihSuara = () => (t.kode === 'en' ? suaraUntuk(/^en([-_]|$)/i) : (t.kode === 'jv' ? suaraUntuk(/^jv([-_]|$)/i) : undefined) ?? suaraUntuk(/^(id|in)([-_]|$)/i));
+/** Suara sesuai bahasa yang dipilih */
+const pilihSuara = () => (t.kode === 'en' ? suaraUntuk(/^en([-_]|$)/i) : suaraUntuk(/^(id|in)([-_]|$)/i));
 
 export function diam(): void { if (ada) speechSynthesis.cancel(); }
 /** Mengembalikan pesan kalau tidak bisa membacakan */

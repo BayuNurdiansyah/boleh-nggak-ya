@@ -1,9 +1,9 @@
 # Boleh Nggak, Ya?
 
-Game edukasi web untuk anak SD. Anak membantu Momo memilih mana yang **boleh** dan mana yang **jangan** saat main internet dan game online.
+Game edukasi web untuk anak SD. Anak membantu Momo, si kucing oren, memilih mana yang **boleh** dan mana yang **jangan** saat main internet dan game online.
 
 - 5 pulau, 42 soal bergambar, suara pembaca, sertifikat, dan halaman orang tua
-- **Tiga bahasa:** Indonesia, Jawa (ngoko untuk anak, krama alus untuk orang tua dan guru), dan Inggris
+- **Dua bahasa:** Indonesia dan Inggris
 - **Mode Kelas:** dimainkan bersama lewat proyektor, satu kelas atau 2 sampai 4 tim, dengan hitung mundur dan pertanyaan diskusi
 - **Lemari Momo:** 9 topi, baju, dan kacamata yang terbuka dengan bintang, termasuk blangkon dan surjan lurik. Tidak ada yang dibeli
 - Tanpa akun, tanpa iklan, tanpa server. Kemajuan hanya tersimpan di perangkat anak
@@ -36,7 +36,7 @@ location = /sw.js { add_header Cache-Control "no-cache"; }
 
 ```
 src/
-  bahasa/      semua tulisan: id.ts, jv.ts, dan en.ts (terjemahan soal juga di sini)
+  bahasa/      semua tulisan: id.ts dan en.ts (terjemahan soal juga di sini)
   data/        bank soal, daftar pulau, dan isi lemari (ubah isi game di sini)
   inti/        aturan main, aturan kelas, dan penyimpanan, tidak menyentuh layar
   gambar/      ilustrasi SVG
@@ -51,7 +51,7 @@ tests/         tes otomatis
 
 1. Tulis soal baru di `src/data/soal.ts`, lengkap dengan alasan dan gambarnya.
 2. Tambahkan id-nya ke salah satu pulau di `src/data/pulau.ts`.
-3. Tulis terjemahannya di `SOAL_JV` (`src/bahasa/jv.ts`) dan `SOAL_EN` (`src/bahasa/en.ts`). TypeScript akan menolak kalau terlewat.
+3. Tulis terjemahannya di `SOAL_EN` (`src/bahasa/en.ts`). TypeScript akan menolak kalau terlewat.
 4. Jalankan `npm test`. Tes akan menolak soal yang terlalu panjang atau belum masuk pulau.
 
 ## Menambah bahasa
@@ -62,11 +62,15 @@ Salin `src/bahasa/en.ts`, terjemahkan isinya, lalu daftarkan di `src/bahasa/inde
 
 | Tingkat | Dipakai saat | Isi |
 |---|---|---|
-| 3D penuh | laptop dan komputer | bayangan, bulu 15 lapis, mengikuti kecepatan layar |
-| 3D ringan | HP dan tablet | tanpa bayangan langsung, bulu 7 lapis, turun ke 30 bingkai per detik kalau perlu |
+| 3D penuh | laptop, komputer, dan HP baru | bayangan, bulu 22 lapis, 2.600 helai rumput per pulau, permukaan bertekstur |
+| 3D ringan | HP dan tablet lama | tanpa bayangan langsung, bulu 9 lapis, rumput lebih jarang, turun ke 30 bingkai per detik kalau perlu |
 | 2D | tanpa WebGL, RAM 1 GB, atau mode hemat data | SVG dan CSS |
 
-Pemilihannya otomatis. Kalau perangkat ternyata tersendat, tampilan turun satu tingkat sendiri. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.
+Pemilihannya otomatis. Kalau perangkat ternyata tersendat, ketajamannya dikurangi dulu, lalu tampilan turun satu tingkat sendiri dan diingat selama seminggu. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.
+
+## Versi baru setelah deploy
+
+Browser yang pernah membuka game akan mengambil versi baru di belakang layar, lalu memuatnya saat pemain berada di halaman awal. Pemain yang sedang menjawab soal tidak akan terputus.
 
 ## Lisensi pihak ketiga
 

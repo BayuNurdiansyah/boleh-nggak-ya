@@ -15,10 +15,9 @@ export default defineConfig(({ mode }) => {
       transformIndexHtml: (html: string) => (domain ? html.replace('content="./og.jpg"', `content="https://${domain}/og.jpg"`) : html)
     }, VitePWA({
       disable: !pwa,
-      registerType: 'autoUpdate',
       injectRegister: false,
       includeAssets: ['ikon-*.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png}'], cleanupOutdatedCaches: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2,png}'], cleanupOutdatedCaches: true, skipWaiting: true, clientsClaim: true },
       manifest: {
         name: 'Boleh Nggak, Ya?', short_name: 'Boleh Nggak?', description: 'Belajar aman di internet bersama Momo.', lang: 'id', categories: ['education', 'games', 'kids'],
         theme_color: '#2ba8e8', background_color: '#2ba8e8', display: 'standalone', start_url: './', scope: './',

@@ -11,7 +11,7 @@ export const en: Kamus = {
     main: 'Play', kelas: 'Class Mode', dibacakan: (n) => `Read aloud: ${n ? 'on' : 'off'}`, contohBaca: 'I will read the stories to you.', bahasa: 'Language'
   },
   kenalan: [
-    ["Hi, I'm Momo!", 'I love playing on the internet. But sometimes people ask me to do strange things, and I get confused.'],
+    ["Meow! I'm Momo!", 'I love playing on the internet. But sometimes people ask me to do strange things, and I get confused.'],
     ['Will you help me?', "If it's safe, tap OK. If it's risky, tap Not OK. Be careful, I only have three lives!"]
   ],
   siapMomo: 'Ready, Momo!',

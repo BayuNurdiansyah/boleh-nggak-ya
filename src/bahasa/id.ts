@@ -13,7 +13,7 @@ export const id = {
     main: 'Main', kelas: 'Mode Kelas', dibacakan: (n: boolean) => `Dibacakan: ${n ? 'nyala' : 'mati'}`, contohBaca: 'Aku akan membacakan ceritanya.', bahasa: 'Bahasa'
   },
   kenalan: [
-    ['Hai, aku Momo!', 'Aku suka main internet. Tapi kadang ada yang mengajakku melakukan hal yang aneh, dan aku jadi bingung.'],
+    ['Meong! Aku Momo!', 'Aku suka main internet. Tapi kadang ada yang mengajakku melakukan hal yang aneh, dan aku jadi bingung.'],
     ['Bantu aku, ya!', 'Kalau aman, pencet Boleh. Kalau berbahaya, pencet Jangan. Hati-hati, nyawaku cuma tiga!']
   ],
   siapMomo: 'Siap, Momo!',

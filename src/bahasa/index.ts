@@ -4,11 +4,10 @@ import { id, type IsiSoal, type Kamus } from './id';
 
 type Terjemahan = { kamus: Kamus; soal: Record<IdSoal, IsiSoal> };
 const TERJEMAHAN = {
-  jv: async (): Promise<Terjemahan> => { const m = await import('./jv'); return { kamus: m.jv, soal: m.SOAL_JV }; },
   en: async (): Promise<Terjemahan> => { const m = await import('./en'); return { kamus: m.en, soal: m.SOAL_EN }; }
 };
 export type KodeBahasa = 'id' | keyof typeof TERJEMAHAN;
-export const BAHASA: [KodeBahasa, string][] = [['id', 'Indonesia'], ['jv', 'Jawa'], ['en', 'English']];
+export const BAHASA: [KodeBahasa, string][] = [['id', 'Indonesia'], ['en', 'English']];
 export const adaBahasa = (x: unknown): x is KodeBahasa => BAHASA.some(([b]) => b === x);
 
 /** Kamus aktif. Nilainya berganti sendiri di semua modul yang mengimpornya. */

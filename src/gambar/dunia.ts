@@ -22,14 +22,20 @@ export function pulauSvg(t: Tempat): string {
   return `<svg viewBox="-200 -200 400 480" aria-hidden="true"><path d="M-148 14C-120 90-60 130-14 218q10 14 22 0C52 130 118 92 148 14z" fill="#b5734a"/><path d="M36 14h112C118 92 52 130 8 218q-6 8-12 6C30 150 60 90 36 14z" fill="#935632"/><path d="M-165 0c0 40 60 52 165 52S165 40 165 0z" fill="${b}"/><ellipse rx="165" ry="34" fill="${a}"/>${HIAS[t]}<g fill="#fff"><circle cx="-60" cy="18" r="4"/><circle cx="50" cy="22" r="4"/><circle cx="112" cy="12" r="4"/></g><g fill="#ff8fb0"><circle cx="-112" cy="12" r="4"/><circle cx="8" cy="26" r="4"/></g></svg>`;
 }
 
+const O = '#f59331', B = '#c9590f', P = '#fff4e4';
+const cermin = (x: string) => `${x}<g transform="matrix(-1 0 0 1 200 0)">${x}</g>`;
 export const MOMO_SVG = `<svg viewBox="0 0 200 224" aria-hidden="true">
-${lapisBarang('jubah')}<path class="td" d="M52 44 40 8l34 20zM148 44l12-36-34 20z" fill="#ffd23f"/><path d="M72 196v14M128 196v14" stroke="#e2650d" stroke-width="26" stroke-linecap="round"/>
-<path d="M100 22c56 0 76 44 76 98s-24 86-76 86-76-32-76-86 20-98 76-98z" fill="#ff8a2b"/><path d="M134 32c30 16 42 50 42 88 0 54-24 86-76 86-12 0-22-2-30-5 60-4 88-78 64-169z" fill="#e86f12" opacity=".5"/>
-<ellipse class="pr" cx="98" cy="166" rx="42" ry="32" fill="#ffe2b8"/><circle cx="50" cy="116" r="9" fill="#ff5f57" opacity=".55"/><circle cx="150" cy="116" r="9" fill="#ff5f57" opacity=".55"/>
+${lapisBarang('jubah')}<g fill="none" stroke-linecap="round" stroke-width="19"><path d="M146 196c48 8 52-36 38-66" stroke="${O}"/><path d="M187 148q0-9-4-18" stroke="${P}"/><path d="M176 189l6 9M187 168l10 4" stroke="${B}" stroke-width="6"/></g>
+${cermin(`<ellipse cx="74" cy="211" rx="23" ry="12" fill="${P}"/><path d="M68 205v8M80 205v8" stroke="#d9b79a" stroke-width="3" stroke-linecap="round"/>`)}
+<path d="M100 118c42 0 58 36 58 64 0 24-22 33-58 33s-58-9-58-33c0-28 16-64 58-64z" fill="${O}"/>${cermin(`<path d="M44 168q9-3 16 2M42 184q10-3 17 2M50 200q8-3 14 1" stroke="${B}" stroke-width="6" stroke-linecap="round" fill="none"/>`)}<ellipse class="pr" cx="100" cy="174" rx="33" ry="38" fill="${P}"/>
 ${lapisBarang('kaus', 'lurik')}
-<path class="ln l1" d="M34 128Q8 142 20 166" stroke="#e86f12" stroke-width="20" fill="none" stroke-linecap="round"/><path class="ln l2" d="M166 128q26 14 14 38" stroke="#e86f12" stroke-width="20" fill="none" stroke-linecap="round"/>
-<g class="mt"><circle cx="78" cy="92" r="20" fill="#fff"/><circle cx="122" cy="92" r="20" fill="#fff"/><circle cx="81" cy="92" r="10" fill="${T}"/><circle cx="125" cy="92" r="10" fill="${T}"/><circle cx="85" cy="88" r="3" fill="#fff"/><circle cx="129" cy="88" r="3" fill="#fff"/></g>
+${['l1', 'l2'].map((k, i) => `<g class="ln ${k}"><g${i ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} fill="none" stroke-linecap="round" stroke-width="20"><path d="M54 144Q36 156 37 176" stroke="${O}"/><path d="M37 172v5" stroke="${P}" stroke-width="22"/><path d="M38 152l12 8" stroke="${B}" stroke-width="5"/></g></g>`).join('')}
+<g class="td">${cermin(`<path d="M34 72C28 44 30 20 36 8q4-5 9-1 20 14 38 30z" fill="${O}"/><path d="M42 54c-3-14-3-24 0-34q14 8 24 18z" fill="#f3a99c"/>`)}</g>
+<path d="M100 26c48 0 76 26 76 60 0 32-32 51-76 51S24 118 24 86c0-34 28-60 76-60z" fill="${O}"/>
+<path d="M100 28v22M82 30l3 17M118 30l-3 17" stroke="${B}" stroke-width="7" stroke-linecap="round"/>${cermin(`<path d="M27 78q11 0 17 5M26 94q11-2 17 2M33 111q9-4 15-1" stroke="${B}" stroke-width="6" stroke-linecap="round" fill="none"/><ellipse cx="68" cy="82" rx="24" ry="23" fill="${P}" opacity=".75"/>`)}
+<ellipse cx="100" cy="112" rx="33" ry="22" fill="${P}"/><path d="M92 97q8-4 16 0-1 8-8 10-7-2-8-10z" fill="#ec8a80"/>${cermin('<path d="M72 106Q46 98 20 100M72 111q-26 0-48 8" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>')}
+<g class="mt">${['68', '132'].map((x) => `<circle cx="${x}" cy="82" r="18" fill="#4a2614"/><circle cx="${x}" cy="82" r="16.5" fill="#a9cf4c"/><ellipse cx="${x}" cy="82" rx="10" ry="12" fill="#0f1720"/><circle cx="${Number(x) - 4}" cy="76" r="4" fill="#fff"/>`).join('')}</g>
 ${lapisBarang('bulat', 'hitam')}
-<path class="m tanya" d="M84 122q16 14 32 0" stroke="#4a1420" stroke-width="6" fill="none" stroke-linecap="round"/><g class="m senang"><path d="M76 116h48q-4 30-24 30t-24-30z" fill="#4a1420"/><path d="M87 138q13-11 26 0-6 8-13 8t-13-8z" fill="#ff7d8e"/></g>
-<g class="m sedih"><path d="M84 132q16-14 32 0" stroke="#4a1420" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M60 66l22-8M140 66l-22-8" stroke="#8a3a08" stroke-width="6" stroke-linecap="round"/><path class="air" d="M62 108q-7 11 0 14 7-3 0-14z" fill="#35b4ef"/></g>
+<path class="m tanya" d="M100 107v5q-7 9-14 2M100 112q7 9 14 2" stroke="#4a1f18" stroke-width="3.5" fill="none" stroke-linecap="round"/><g class="m senang"><path d="M82 112q9 4 18-1 9 5 18 1-2 22-18 22t-18-22z" fill="#4a1f18"/><path d="M90 127q10-7 20 0-4 6-10 6t-10-6z" fill="#f07a80"/></g>
+<g class="m sedih"><path d="M88 121q12-11 24 0" stroke="#4a1f18" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 60l22-7M150 60l-22-7" stroke="${B}" stroke-width="6" stroke-linecap="round"/><path class="air" d="M54 100q-7 11 0 14 7-3 0-14z" fill="#6cc8f2"/></g>
 ${lapisBarang('caping', 'blangkon', 'wisuda', 'mahkota')}</svg>`;

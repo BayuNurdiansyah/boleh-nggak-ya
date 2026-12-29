@@ -7,7 +7,7 @@ export function layarAwal(a: Aplikasi): void {
   satu('#isi')!.innerHTML = `<section class="awal"><h1 aria-label="${t.judul}"><span aria-hidden="true">${huruf}</span></h1><p>${t.awal.ajakan}</p>
     <div class="baris"><button class="btn kuning besar" data-aksi="mulai">${t.awal.main}</button><button class="btn putih" data-aksi="kelas">${t.awal.kelas}</button><button class="btn pucat" data-aksi="bacakan" aria-pressed="${a.data.bacakan}">${t.awal.dibacakan(a.data.bacakan)}</button></div></section>`;
   masuk('.awal .h', { y: -90, scale: 0.3, opacity: 0, rotation: 25, duration: 0.9, stagger: 0.045, ease: 'elastic.out(1,.55)' });
-  masuk('.awal p,.awal .btn', { y: 40, opacity: 0, duration: 0.5, stagger: 0.1, delay: 0.45, ease: 'back.out(1.6)' });
+  masuk('.awal p,.awal .btn', { y: 16, opacity: 0, duration: 0.5, stagger: 0.1, delay: 0.45, ease: 'back.out(1.6)' });
 }
 
 export function layarKenalan(a: Aplikasi): void {
