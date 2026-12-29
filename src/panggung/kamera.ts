@@ -35,10 +35,11 @@ export function bidik(mode: Mode, t: Tempat, u: Ukuran): Kamera {
       : { x: 0, y: -0.2, z: 0, d: Math.max(18.4 / K, 27 / r / K), naik: 5, fx: 0.5, fy: 0.54 };
   }
   const p = kaki(t, u), y = p.y + 1.25, pendek = u.h < 620;
+  // di layar yang hampir persegi (tablet) kamera mundur, supaya pulau tidak menutupi tulisan dan kartu
   if (mode === 'awal') {
-    return u.tegak ? { ...p, y, d: pendek ? 17.5 : 14, naik: 1.6, fx: 0.5, fy: pendek ? 0.23 : 0.27 } : { ...p, y, d: 7.6, naik: 1.2, fx: 0.73, fy: 0.55 };
+    return u.tegak ? { ...p, y, d: pendek ? 17.5 : 14, naik: 1.6, fx: 0.5, fy: pendek ? 0.23 : 0.27 } : { ...p, y, d: 7.6 * Math.max(1, 1.75 / r), naik: 1.2, fx: 0.73, fy: 0.55 };
   }
   return u.tegak
     ? { ...p, y, d: pendek ? 18.5 : 20 * Math.max(0.75, u.h / 800), naik: 2.4, fx: 0.5, fy: pendek ? 0.2 : 0.225 }
-    : { ...p, y, d: 9.2, naik: 1.6, fx: Math.max(0.17, Math.min(0.24, 300 / u.w)), fy: 0.58 };
+    : { ...p, y, d: 9.2 * Math.max(1, 1.6 / r), naik: 1.6, fx: Math.max(0.17, Math.min(0.24, 300 / u.w)), fy: 0.58 };
 }
