@@ -1,5 +1,5 @@
 // Bahan dan cahaya. Satu bahan untuk semua benda: jenis permukaannya (rumput, batu, kayu, logam, kain) ditentukan angka "zat" di tiap titik sudut.
-import { BackSide, BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, PMREMGenerator, RepeatWrapping, RGBAFormat, Scene, SphereGeometry, type Texture, type WebGLRenderer } from 'three';
+import { BackSide, BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PMREMGenerator, RepeatWrapping, RGBAFormat, Scene, SphereGeometry, type Texture, type WebGLRenderer } from 'three';
 import { hash } from './adonan';
 
 export const ZAT = { polos: 0, tanah: 1, batu: 2, kayu: 3, daun: 4, logam: 5, plester: 6, genteng: 7, bata: 8, bataBulat: 9, kain: 10, kilap: 11, kaca: 12, lurik: 13, lurikLengan: 14, kaus: 15, batik: 16, anyaman: 17, beludru: 18 } as const;
@@ -32,13 +32,14 @@ export function buatPantulan(R: WebGLRenderer): Texture {
   return t;
 }
 
-const TRI = `
+const TRI = (indah: boolean) => `
 uniform sampler2D uDerau;
-vec4 tri(vec3 p, vec3 n) { vec3 w = abs(n); w *= w; w *= w; w /= (w.x + w.y + w.z + 1e-4); return texture2D(uDerau, p.zy) * w.x + texture2D(uDerau, p.xz) * w.y + texture2D(uDerau, p.xy) * w.z; }`;
+${indah ? `vec4 tri(vec3 p, vec3 n) { vec3 w = abs(n); w *= w; w *= w; w /= (w.x + w.y + w.z + 1e-4); return texture2D(uDerau, p.zy) * w.x + texture2D(uDerau, p.xz) * w.y + texture2D(uDerau, p.xy) * w.z; }` : `
+vec4 tri(vec3 p, vec3 n) { vec3 w = abs(n); return texture2D(uDerau, w.y > max(w.x, w.z) ? p.xz : w.x > w.z ? p.zy : p.xy); }`}`;
 
-/** kasar: benjolan permukaan dihitung juga (butuh turunan per piksel) */
-export function buatBahan(derau: Texture, waktu: { value: number }, kasar: boolean): MeshStandardMaterial {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, envMapIntensity: 0.55 });
+/** indah: pantulan langit dan benjolan permukaan dihitung per piksel. Selain itu cahaya sederhana, dengan kilau logam dan kaca yang ditiru. */
+export function buatBahan(derau: Texture, waktu: { value: number }, indah: boolean): MeshStandardMaterial | MeshLambertMaterial {
+  const m = indah ? new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, envMapIntensity: 0.55 }) : new MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
     s.uniforms.uDerau = { value: derau }; s.uniforms.uT = waktu;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float zat; uniform float uT; varying float vZat; varying vec3 vL; varying vec3 vNL;')
@@ -46,7 +47,7 @@ export function buatBahan(derau: Texture, waktu: { value: number }, kasar: boole
         vZat = zat; vL = position; vNL = normal;
         if (abs(zat - 4.0) < 0.5) transformed += vec3(sin(uT * 1.7 + position.x * 3.0 + position.y * 2.0), 0.0, cos(uT * 1.3 + position.z * 3.0)) * 0.018 * max(0.0, position.y - 0.5);`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vZat; varying vec3 vL; varying vec3 vNL; float gTinggi = 0.0; float gRata = 0.0; float gLogam = 0.0;${TRI}
+      varying float vZat; varying vec3 vL; varying vec3 vNL; float gTinggi = 0.0; float gRata = 0.0; float gLogam = 0.0;${TRI(indah)}
       float garis(float x, float l) { return smoothstep(0.0, l, x) * (1.0 - smoothstep(1.0 - l, 1.0, x)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
@@ -73,9 +74,16 @@ export function buatBahan(derau: Texture, waktu: { value: number }, kasar: boole
         diffuseColor.rgb = c; gTinggi = t;
       }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRata;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gLogam;');
-    if (kasar) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    if (!indah) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      if (gRata < 0.5) {
+        vec3 lh = normalize(vViewPosition), pt = reflect(-lh, normal); float at = smoothstep(-0.25, 0.55, pt.y), ki = pow(max(0.0, dot(pt, vec3(-0.36, 0.75, 0.55))), 28.0), fr = 0.04 + 0.5 * pow(1.0 - saturate(dot(normal, lh)), 4.0);
+        vec3 langit = mix(vec3(0.16, 0.2, 0.1), vec3(0.62, 0.82, 1.05), at) + vec3(2.6, 2.3, 1.8) * ki;
+        outgoingLight = mix(outgoingLight + langit * fr, diffuseColor.rgb * (langit * 1.35 + 0.12), gLogam);
+      }
+      #include <opaque_fragment>`);
+    if (indah) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 q = -vViewPosition, dx = dFdx(q), dy = dFdy(q), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1), e = 0.028; vec3 g = sign(det) * (dFdx(gTinggi) * e * r1 + dFdy(gTinggi) * e * r2); normal = normalize(abs(det) * normal - g); }`);
   };
-  m.customProgramCacheKey = () => 'dunia' + kasar;
+  m.customProgramCacheKey = () => 'dunia' + indah;
   return m;
 }

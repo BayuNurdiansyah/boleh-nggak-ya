@@ -6,7 +6,7 @@
 
 .awal,.kenalan,.arena{width:100%;max-width:1240px;margin:0 auto;display:grid}
 .awal{padding:0 5vw;align-content:center;justify-items:start}
-.awal h1{font-size:clamp(46px,7.6vw,108px);color:#fff;text-shadow:0 5px 0 #0d5c8c;max-width:4.6em}
+.awal h1{font-size:clamp(46px,min(7.6vw,14.5vh),108px);color:#fff;text-shadow:0 5px 0 #0d5c8c;max-width:4.6em}
 .awal h1>span>span{display:inline-block;white-space:nowrap}.awal .h{display:inline-block}
 .awal p{font-size:clamp(18px,1.8vw,23px);font-weight:700;margin:16px 0 22px;max-width:23em}
 .baris{display:flex;flex-wrap:wrap;gap:12px}.besar{font-size:30px;min-height:76px;padding-left:46px;padding-right:46px}

@@ -1,8 +1,8 @@
 // Enam pulau melayang beserta hiasannya.
-import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshLambertMaterial, MeshStandardMaterial, Object3D, Quaternion, Shape, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, Quaternion, Shape, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Tempat } from './kamera';
-import { bagianBergerak, bentuk, bola, hash, kelompok, kotak, tabung, zat } from './adonan';
+import { bagianBergerak, bentuk, bola, hash, kelompok, kotak, panggang, tabung, zat } from './adonan';
 import { ZAT } from './bahan';
 
 export interface Pulau3D { akar: Group; /** dipanggil tiap bingkai, t dalam detik */ gerak: (t: number) => void }
@@ -25,27 +25,32 @@ const batu = (r: number, c: number, x: number, y: number, z: number, i: Object3D
 
 /** Kumpulan daun di permukaan beberapa gumpalan. Arah cahayanya mengikuti gumpalan supaya terlihat rimbun. */
 function daun(gumpal: [number, number, number, number][], tiap: number, warna: number[]): BufferGeometry {
-  const P: number[] = [], N: number[] = [], C: number[] = [], w = new Color(), q = new Quaternion(), v = new Vector3(), n = new Vector3(), d = new Vector3();
+  const P: number[] = [], N: number[] = [], C: number[] = [], I: number[] = [], q = new Quaternion(), v = new Vector3(), d = new Vector3(), atas = new Vector3(0, 1, 0), pilihan = warna.map((c) => new Color(c)), helai = [0, 0, 0, 0.42, 0.5, 0.1, 0, 1.15, 0, -0.42, 0.5, 0.1];
   gumpal.forEach(([gx, gy, gz, r], g) => {
     const banyak = Math.round(tiap * r * r * 7);
     for (let i = 0; i < banyak; i++) {
-      const y = 1 - (2 * (i + 0.5)) / banyak, a = i * 2.39996, s = Math.sqrt(1 - y * y), b = r * (0.8 + hash(i, g, 1) * 0.32), l = 0.095 + hash(i, g, 2) * 0.065;
-      n.set(Math.cos(a) * s, y, Math.sin(a) * s); d.set(hash(i, g, 3) - 0.5, hash(i, g, 4) - 0.8, hash(i, g, 5) - 0.5).normalize(); q.setFromUnitVectors(new Vector3(0, 1, 0), d);
-      w.set(warna[Math.floor(hash(i, g, 6) * warna.length)]).multiplyScalar((0.5 + 0.55 * Math.max(0, y * 0.6 + 0.5)) * (0.75 + (b / r - 0.8) * 1.1));
-      const t = ([[0, 0, 0], [0.42, 0.5, 0.1], [0, 1.15, 0], [-0.42, 0.5, 0.1]] as const).map(([x, yy, z]) => v.set(x * l, yy * l, z * l).applyQuaternion(q).add(new Vector3(gx + n.x * b, gy + n.y * b * 0.86, gz + n.z * b)).clone());
-      for (const k of [0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0]) { P.push(t[k].x, t[k].y, t[k].z); N.push(n.x, n.y + 0.25, n.z); C.push(w.r, w.g, w.b); }
+      const y = 1 - (2 * (i + 0.5)) / banyak, a = i * 2.39996, s = Math.sqrt(1 - y * y), nx = Math.cos(a) * s, nz = Math.sin(a) * s, b = r * (0.8 + hash(i, g, 1) * 0.32), l = BESAR_DAUN * (0.095 + hash(i, g, 2) * 0.065);
+      q.setFromUnitVectors(atas, d.set(hash(i, g, 3) - 0.5, hash(i, g, 4) - 0.8, hash(i, g, 5) - 0.5).normalize());
+      const w = pilihan[Math.floor(hash(i, g, 6) * warna.length)], t = (0.5 + 0.55 * Math.max(0, y * 0.6 + 0.5)) * (0.75 + (b / r - 0.8) * 1.1), k = P.length / 3;
+      for (let j = 0; j < 12; j += 3) { v.set(helai[j] * l, helai[j + 1] * l, helai[j + 2] * l).applyQuaternion(q); P.push(v.x + gx + nx * b, v.y + gy + y * b * 0.86, v.z + gz + nz * b); N.push(nx, y + 0.25, nz); C.push(w.r * t, w.g * t, w.b * t); }
+      I.push(k, k + 1, k + 2, k, k + 2, k + 3, k + 2, k + 1, k, k + 3, k + 2, k);
     }
   });
-  const g = new BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(a), 3)); return g;
+  const g = new BufferGeometry(); g.setIndex(I); for (const [k, a] of [['position', P], ['normal', N], ['color', C]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(a), 3)); return g;
 }
-let lebat = 1;
+let lebat = 1, BESAR_DAUN = 1, pohonJadi: BufferGeometry | null = null;
 function pohon(i: Object3D, x: number, z: number, s = 1): void {
-  const g = kelompok(i, x, 0, z, x * 3); g.scale.setScalar(s);
+  // satu pohon disusun sekali, lalu dipakai ulang dengan arah dan ukuran berbeda
+  const m = bentuk((pohonJadi ??= susunPohon()), 0xffffff, x, 0, z, i); m.rotation.y = x * 3; m.scale.setScalar(s);
+}
+function susunPohon(): BufferGeometry {
+  const g = new Group();
   const batang = (t: [number, number, number][], r: number) => zat(bentuk(new TubeGeometry(new CatmullRomCurve3(t.map((p) => new Vector3(...p))), 8, r, 8), 0x7a5236, 0, 0, 0, g), ZAT.kayu);
   batang([[0, -0.1, 0], [0.03, 0.4, 0.02], [-0.02, 0.85, 0], [0.04, 1.25, 0]], 0.095); batang([[0, 0.65, 0], [0.18, 0.95, 0.05], [0.34, 1.3, 0.08]], 0.045); batang([[0, 0.72, 0], [-0.18, 1, -0.02], [-0.34, 1.25, -0.05]], 0.042);
   for (let k = 0; k < 5; k++) { const a = k * 1.257; zat(bola(1, 0x6d4830, Math.cos(a) * 0.12, 0.0, Math.sin(a) * 0.12, g), ZAT.kayu).scale.set(0.09, 0.07, 0.09); }
   const gumpal: [number, number, number, number][] = [[0, 1.42, 0, 0.5], [0.36, 1.38, 0.1, 0.36], [-0.38, 1.32, -0.02, 0.36], [0.08, 1.8, -0.02, 0.38], [-0.1, 1.3, 0.32, 0.33], [0.1, 1.35, -0.34, 0.33]];
   gumpal.forEach(([a, b, c, r]) => zat(bola(r * 0.78, 0x2f6a22, a, b, c, g), ZAT.daun)); zat(bentuk(daun(gumpal, 200 * lebat, [0x4c9a2e, 0x5fae38, 0x7cc34a, 0x3c8427]), 0xffffff, 0, 0, 0, g), ZAT.daun);
+  panggang(g, new MeshBasicMaterial(), false); return (g.children.find((c) => c instanceof Mesh) as Mesh).geometry as BufferGeometry;
 }
 function semak(i: Object3D, x: number, z: number, r: number): void { zat(bola(r * 0.8, 0x1f4a1c, x, r * 0.5, z, i), ZAT.daun); zat(bentuk(daun([[x, r * 0.5, z, r], [x + r * 0.8, r * 0.35, z + 0.05, r * 0.7]], 210 * lebat, [0x3f8a2b, 0x5aa836, 0x74bd46]), 0xffffff, 0, 0, 0, i), ZAT.daun); }
 
@@ -66,7 +71,7 @@ function kotakTanya(i: Object3D, x: number, y: number, z: number, s: number): Ob
   const k = c.getContext('2d')!; k.fillStyle = '#f2b52c'; k.fillRect(0, 0, 128, 128); k.strokeStyle = '#a8701a'; k.lineWidth = 12; k.strokeRect(6, 6, 116, 116); k.fillStyle = '#7a4f12'; for (const a of [20, 108]) for (const b of [20, 108]) { k.beginPath(); k.arc(a, b, 5, 0, 7); k.fill(); }
   k.fillStyle = '#5a3608'; k.font = '900 92px "Baloo 2",sans-serif'; k.textAlign = 'center'; k.fillText('?', 64, 96); k.fillStyle = '#fff6da'; k.fillText('?', 61, 93);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
-  const m = new Mesh(new BoxGeometry(s, s, s), new MeshStandardMaterial({ map: t, roughness: 0.42, metalness: 0.25 })); m.position.set(x, y, z); m.castShadow = true; i.add(m); return m;
+  const m = new Mesh(new BoxGeometry(s, s, s), new MeshLambertMaterial({ map: t })); m.position.set(x, y, z); m.castShadow = true; i.add(m); return m;
 }
 
 type Hias = (p: Object3D) => ((t: number) => void) | void;
@@ -151,8 +156,9 @@ function bunga(g: Object3D, x: number, z: number, s: number, warna: number): voi
   const k = kelompok(b, 0, 0.29, 0); k.rotation.x = 0.5; for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, m = zat(bola(1, warna, Math.cos(a) * 0.062, 0, Math.sin(a) * 0.062, k), ZAT.kain); m.scale.set(0.055, 0.012, 0.028); m.rotation.y = -a; } zat(bola(1, 0xe9a81f, 0, 0.008, 0, k), ZAT.kain).scale.set(0.033, 0.022, 0.033);
 }
 
+let pohonUntuk: boolean | null = null;
 export function buatPulau(jenis: Tempat, indah: boolean, waktu: { value: number }): Pulau3D {
-  const g = new Group(), b = jenis.length + jenis.charCodeAt(0) * 0.1, bt = jenis.length; lebat = indah ? 1 : 0.5;
+  const g = new Group(), b = jenis.length + jenis.charCodeAt(0) * 0.1, bt = jenis.length; lebat = indah ? 1 : 0.34; BESAR_DAUN = indah ? 1 : 1.55; if (pohonUntuk !== indah) { pohonUntuk = indah; pohonJadi = null; }
   const tua = new Color(RUMPUT[jenis][0]).lerp(new Color(RUMPUT[jenis][1]), 0.22).getHex(), A = indah ? 72 : 44;
   // permukaan rumput sampai bibir yang menggantung tidak rata
   zat(bentuk(kisi(A, 16, (a, v) => {
@@ -165,6 +171,6 @@ export function buatPulau(jenis: Tempat, indah: boolean, waktu: { value: number 
   for (const [x, y, z, s] of [[-1.9, -3, 0.4, 0.3], [1.6, -3.7, -0.3, 0.22], [-1.1, -4, -0.2, 0.13]]) batu(s, 0x8a6a4e, x, y, z, g, x);
   for (let k = 0; k < 9; k++) { const a = k * 2.4 + jenis.length, r = 1.5 + (k % 3) * 0.38, z = Math.sin(a) * r; if (z > -1.1) bunga(g, Math.cos(a) * r, z, 0.85 + (k % 4) * 0.12, [0xffffff, 0xf28fb0, 0xffe27a][k % 3]); }
   const gerak = HIAS[jenis](g);
-  const r = rumput(jenis, indah ? 2600 : 700, waktu, indah);
+  const r = rumput(jenis, indah ? 2200 : 620, waktu, indah);
   g.add(r); return { akar: g, gerak: gerak ?? (() => {}) };
 }

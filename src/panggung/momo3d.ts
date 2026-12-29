@@ -1,8 +1,8 @@
 // Momo, kucing oren. Kepala, badan, lengan, dan ekornya berbulu, matanya bola mata sungguhan dengan kelopak.
-import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type MeshStandardMaterial as Bahan } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshPhongMaterial, MeshStandardMaterial, Object3D, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type Material as Bahan } from 'three';
 import { bagianBergerak, bentuk, bola, panggang, zat } from './adonan';
 import { ZAT } from './bahan';
-import { bolaKubus, buatBulu, kulit, teksturHelai, type Bagian, type UniformBulu } from './bulu';
+import { bolaKubus, buatBulu, teksturHelai, type Bagian, type UniformBulu } from './bulu';
 import { Busana } from './busana3d';
 import type { Gerak, Suasana } from './gerak';
 import { jepit, Pegas } from './pegas';
@@ -27,17 +27,17 @@ function telinga(d: Vector3): Vector3 { const v = jepit((d.y + 1) / 2, 0, 1), k 
 
 function ekor(): BufferGeometry {
   const jalan = new CatmullRomCurve3([[0, 0, 0], [0.12, -0.1, -0.42], [0.62, 0.05, -0.66], [1.02, 0.5, -0.52], [1.0, 1.05, -0.4], [0.72, 1.42, -0.42]].map((p) => new Vector3(p[0], p[1], p[2])));
-  const A = 34, B = 14, P: number[] = [], N: number[] = [], UV: number[] = [], S: number[] = [], L: number[] = [], I: number[] = [], bingkai = jalan.computeFrenetFrames(A, false);
+  const A = 34, B = 14, P: number[] = [], N: number[] = [], UV: number[] = [], L: number[] = [], I: number[] = [], bingkai = jalan.computeFrenetFrames(A, false);
   for (let i = 0; i <= A; i++) {
     const s = i / A, c = jalan.getPointAt(s), r = (0.13 + 0.04 * s) * Math.min(1, Math.sqrt(Math.max(0, 1 - ((s - 0.9) / 0.1) ** 2 * (s > 0.9 ? 1 : 0))) + 0.02);
     for (let j = 0; j <= B; j++) {
       const a = (j / B) * Math.PI * 2, n = bingkai.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(bingkai.binormals[i], Math.sin(a));
-      P.push(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); if (s > 0.96) n.addScaledVector(bingkai.tangents[i], (s - 0.96) * 30).normalize(); N.push(n.x, n.y, n.z); UV.push(j / B, s * 2.4); S.push(s); L.push(0.7 + s * 0.5);
+      P.push(c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); if (s > 0.96) n.addScaledVector(bingkai.tangents[i], (s - 0.96) * 30).normalize(); N.push(n.x, n.y, n.z); UV.push(j / B, s * 2.4); L.push(0.7 + s * 0.5, s);
       if (i < A && j < B) { const q = i * (B + 1) + j; I.push(q, q + 1, q + B + 1, q + 1, q + B + 2, q + B + 1); }
     }
   }
   const g = new BufferGeometry(); g.setIndex(I);
-  for (const [k, v, n] of [['position', P, 3], ['normal', N, 3], ['uv', UV, 2], ['sepanjang', S, 1], ['pjg', L, 1]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(v), n));
+  for (const [k, v, n] of [['position', P, 3], ['normal', N, 3], ['uv', UV, 2], ['pjg', L, 2]] as const) g.setAttribute(k, new BufferAttribute(new Float32Array(v), n));
   return g;
 }
 /** Bola mata: selaput pelangi hijau kekuningan dengan pupil besar */
@@ -66,18 +66,18 @@ export class Momo {
   private lirik = { tx: 0, ty: 0, lama: 0 };
 
   constructor(bahan: Bahan, indah: boolean, waktu: { value: number }) {
-    const t = this.tubuh, K = (this.kepala = bagianBergerak(t, 0, LEHER, 0.1)), lapis = indah ? 22 : 9, sisi = indah ? 18 : 12, ORANYE = 0xd9700f, PUTIH = 0xfff2df;
+    const t = this.tubuh, K = (this.kepala = bagianBergerak(t, 0, LEHER, 0.1)), lapis = indah ? 18 : 11, sisi = indah ? 16 : 10, PUTIH = 0xfff2df;
     this.U = { uT: waktu, uGaya: { value: new Vector3() }, uBaju: { value: 0 }, uHelai: { value: teksturHelai() } };
     this.akar.add(t); t.userData.bergerak = true;
     const berbulu: [Object3D, BufferGeometry, Bagian, number, number, number][] = [];
     const bulu = (i: Object3D, g: BufferGeometry, b: Bagian, panjang: number, ulang: number, n = lapis) => { berbulu.push([i, g, b, panjang, ulang, n]); };
 
-    const gBadan = bolaKubus(sisi, (d) => bentukBadan(d)); const intiBadan = bagianBergerak(t, 0, PINGGANG, 0); bentuk(kulit(gBadan), ORANYE, 0, 0, 0, intiBadan); bulu(intiBadan, gBadan, 'BADAN', 0.1, 1.5);
-    const gKepala = bolaKubus(sisi + 2, bentukKepala, buluKepala); bentuk(kulit(gKepala), ORANYE, 0, 0, 0, K); bulu(K, gKepala, 'KEPALA', 0.105, 1.7);
+    const gBadan = bolaKubus(sisi, (d) => bentukBadan(d)); const intiBadan = bagianBergerak(t, 0, PINGGANG, 0); bulu(intiBadan, gBadan, 'BADAN', 0.1, 1.5);
+    const gKepala = bolaKubus(sisi + 2, bentukKepala, buluKepala); bulu(K, gKepala, 'KEPALA', 0.105, 1.7);
     const kiriKanan = (f: (s: number) => Group) => [-1, 1].map(f);
-    this.telinga = kiriKanan((s) => { const g = bagianBergerak(K, s * 0.56, 0.42, -0.04); g.rotation.set(-0.08, s * 0.22, -s * 0.36); const q = bolaKubus(indah ? 10 : 7, telinga, (_p, n) => (n.z > 0.35 ? 0.3 : 1)); bentuk(kulit(q), ORANYE, 0, 0, 0, g); bulu(g, q, 'TELINGA', 0.055, 0.6, indah ? 12 : 6); return g; });
-    this.lengan = kiriKanan((s) => { const g = bagianBergerak(t, s * 0.66, 1.42, 0.08); const q = bolaKubus(indah ? 9 : 7, lengan); bentuk(kulit(q), ORANYE, 0, 0, 0, g); bulu(g, q, 'LENGAN', 0.05, 0.8, indah ? 14 : 7); return g; });
-    this.kaki = kiriKanan((s) => { const g = bagianBergerak(this.akar, s * 0.4, 0.15, 0.12), q = bolaKubus(indah ? 9 : 7, (d) => new Vector3(d.x * 0.29, d.y * 0.17, d.z * 0.42 + 0.1)); bentuk(kulit(q), PUTIH, 0, 0, 0, g); bulu(g, q, 'KAKI', 0.035, 0.7, indah ? 8 : 5); for (const x of [-0.1, 0.1]) zat(bola(1, 0xc9a58a, x, 0.03, 0.535, g), ZAT.beludru).scale.set(0.012, 0.075, 0.02); return g; });
+    this.telinga = kiriKanan((s) => { const g = bagianBergerak(K, s * 0.56, 0.42, -0.04); g.rotation.set(-0.08, s * 0.22, -s * 0.36); const q = bolaKubus(indah ? 10 : 7, telinga, (_p, n) => (n.z > 0.35 ? 0.3 : 1)); bulu(g, q, 'TELINGA', 0.055, 0.6, indah ? 12 : 6); return g; });
+    this.lengan = kiriKanan((s) => { const g = bagianBergerak(t, s * 0.66, 1.42, 0.08); const q = bolaKubus(indah ? 9 : 7, lengan); bulu(g, q, 'LENGAN', 0.05, 0.8, indah ? 14 : 7); return g; });
+    this.kaki = kiriKanan((s) => { const g = bagianBergerak(this.akar, s * 0.4, 0.15, 0.12), q = bolaKubus(indah ? 9 : 7, (d) => new Vector3(d.x * 0.29, d.y * 0.17, d.z * 0.42 + 0.1)); bulu(g, q, 'KAKI', 0.035, 0.7, indah ? 8 : 5); for (const x of [-0.1, 0.1]) zat(bola(1, 0xc9a58a, x, 0.03, 0.535, g), ZAT.beludru).scale.set(0.012, 0.075, 0.02); return g; });
     const gEkor = ekor(), pangkal = bagianBergerak(t, 0, 0.42, -0.6); bulu(pangkal, gEkor, 'EKOR', 0.1, 1.3);
 
     // moncong, hidung, kumis
@@ -94,7 +94,7 @@ export class Momo {
     }
 
     // mata: bola mata yang berputar, ditutup kelopak atas dan bawah
-    const bahanMata = new MeshStandardMaterial({ map: teksturMata(), roughness: 0.06, metalness: 0, envMapIntensity: 1.25 }), kilau = new MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.4 });
+    const bahanMata = indah ? new MeshStandardMaterial({ map: teksturMata(), roughness: 0.06, metalness: 0, envMapIntensity: 1.25 }) : new MeshPhongMaterial({ map: teksturMata(), shininess: 140, specular: 0x999999 }), kilau = new MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     const gMata = new SphereGeometry(0.262, 32, 24), pm = gMata.attributes.position, um = gMata.attributes.uv; for (let i = 0; i < pm.count; i++) um.setXY(i, 0.5 + (pm.getX(i) / 0.262) * 0.5, 0.5 + (pm.getY(i) / 0.262) * 0.5);
     this.mata = [-1, 1].map((s) => {
       const g = bagianBergerak(K, s * 0.355, 0.07, 0.565), b = bagianBergerak(g), atas = bagianBergerak(g), bawah = bagianBergerak(g); g.rotation.y = s * 0.16;
@@ -117,7 +117,8 @@ export class Momo {
     panggang(this.akar, bahan, indah);
     this.busana.siapkan(bahan);
     for (const m of [...this.mata.flatMap((x) => [x.atas, x.bawah, x.bola.parent!]), this.kumis, moncong, ...Object.values(this.mulut)]) m.traverse((o) => { if (o instanceof Mesh) o.castShadow = false; });
-    for (const [i, g, bg, pjg, ulang, n] of berbulu) { const j: InstancedMesh = buatBulu(g, bg, n, indah ? pjg : pjg * 1.1, ulang * (indah ? 1 : 0.8), this.U); j.receiveShadow = indah; i.add(j); g.dispose(); }
+    const bayang = new MeshBasicMaterial({ colorWrite: false, depthWrite: false }); // tidak terlihat, hanya menjatuhkan bayangan
+    for (const [i, g, bg, pjg, ulang, n] of berbulu) { const j = buatBulu(g, bg, n, pjg, ulang * (indah ? 1 : 0.8), this.U); i.add(j); if (indah) { const k = new Mesh(g, bayang); k.castShadow = true; k.scale.setScalar(0.985); i.add(k); } }
   }
 
   lihat(x: number, y: number): void { Object.assign(this.lirik, { tx: Math.max(-1, Math.min(1, x)), ty: Math.max(-1, Math.min(1, y)), lama: 3 }); }

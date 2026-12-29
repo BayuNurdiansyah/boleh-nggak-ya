@@ -1,6 +1,6 @@
 .dunia2d{position:absolute;top:0;left:0;width:100%;height:100%}
 .lapis{position:absolute;top:0;left:0;width:0;height:0;transform-origin:0 0}
-.pulau2d{position:absolute}.pulau2d svg{position:absolute;left:-200px;top:-200px;width:400px;height:480px;overflow:visible;animation:melayang 3.6s ease-in-out infinite alternate}
+.pulau2d{position:absolute;transition:opacity .35s}.sendiri .pulau2d:not([data-t=rumah]){opacity:0}.pulau2d svg{position:absolute;left:-200px;top:-200px;width:400px;height:480px;overflow:visible;animation:melayang 3.6s ease-in-out infinite alternate}
 .pulau2d:nth-child(2n) svg{animation-delay:-1.4s}.pulau2d:nth-child(3n) svg{animation-delay:-2.3s}
 @keyframes melayang{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 .koin{transform-box:fill-box;transform-origin:50% 50%;animation:putar 1.8s linear infinite}@keyframes putar{50%{transform:scaleX(.1)}}

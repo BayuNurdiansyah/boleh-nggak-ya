@@ -1,5 +1,5 @@
 // Topi, baju, dan kacamata Momo. Semua barang dibuat sekali, lalu ditampilkan sesuai pilihan.
-import { BufferAttribute, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Group, Material, Mesh, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from 'three';
 import type { IdBarang } from '../data/lemari';
 import { bagianBergerak, bentuk, bola, kerucut, kotak, tabung, zat } from './adonan';
 import { ZAT } from './bahan';
@@ -55,7 +55,7 @@ export class Busana {
   }
 
   /** Dipanggil setelah semua bentuk dipanggang. Kain tipis perlu terlihat dari dua sisi. */
-  siapkan(bahan: MeshStandardMaterial): void {
+  siapkan(bahan: Material): void {
     const dua = bahan.clone(); dua.onBeforeCompile = bahan.onBeforeCompile; dua.customProgramCacheKey = bahan.customProgramCacheKey; dua.side = DoubleSide;
     for (const g of Object.values(this.barang).flat()) g.traverse((o) => { if (o instanceof Mesh) o.material = dua; });
     this.pakai([]);

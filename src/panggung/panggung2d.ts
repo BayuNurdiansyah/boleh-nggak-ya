@@ -18,8 +18,8 @@ export function buatPanggung2D(wadah: HTMLElement, g: Gerak): Panggung {
     const a = `translate(${(kam.fx * u.w - kam.x * s).toFixed(1)}px,${(kam.fy * u.h + kam.y * s).toFixed(1)}px) scale(${(s / U).toFixed(4)})`;
     const b = `translate(${(pos.x * U).toFixed(1)}px,${(-(pos.y + t.lompat) * U).toFixed(1)}px) rotate(${t.putar.toFixed(3)}rad)`;
     const c = `scale(${(1 / Math.sqrt(t.gepeng)).toFixed(3)},${t.gepeng.toFixed(3)})`, kelas = `badan2d s-${g.suasana}${g.dipakai.map((b) => ' p-' + b).join('')}`;
-    const kini = a + b + c + kelas; if (kini === akhir) return; akhir = kini;
-    lapis.style.transform = a; momo.style.transform = b; badan.style.transform = c; badan.className = kelas;
+    const kini = a + b + c + kelas + g.mode; if (kini === akhir) return; akhir = kini;
+    d.classList.toggle('sendiri', g.mode === 'awal'); lapis.style.transform = a; momo.style.transform = b; badan.style.transform = c; badan.className = kelas;
   };
   const P: Panggung = {
     label(t: Tempat) { const [x, y] = letak(t, g.u), s = skala(g.kam.d, g.u); return { x: g.kam.fx * g.u.w + (x - g.kam.x) * s, y: g.kam.fy * g.u.h - (y - 1.5 - g.kam.y) * s }; },
