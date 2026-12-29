@@ -18,7 +18,8 @@ function kartuGrafis(): { ada: boolean; lunak: boolean; kuat: boolean } {
 }
 
 // Tingkat yang ternyata terlalu berat diingat seminggu, supaya tidak tersendat lagi tiap kali dibuka
-const KUNCI = 'boleh-nggak-ya-tingkat', SEMINGGU = 6048e5;
+// (angka 2: catatan dari versi lama yang lebih berat tidak dipakai lagi)
+const KUNCI = 'boleh-nggak-ya-tingkat-2', SEMINGGU = 6048e5;
 export function ingatTingkat(t: Tingkat): void { try { localStorage.setItem(KUNCI, `${t} ${Date.now()}`); } catch { /* mode privat */ } }
 function batasTingkat(t: Tingkat): Tingkat {
   try { const [n, w] = (localStorage.getItem(KUNCI) ?? '').split(' '); if (Date.now() - Number(w) < SEMINGGU && (n === '2d' || (n === 'ringan' && t === 'indah'))) return n; } catch { /* mode privat */ }

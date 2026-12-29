@@ -65,7 +65,9 @@ export function gambarSoal(id: IdSoal): string {
   const lebar = balon ? balon.length * 11.5 + 30 : 0;
   const x = Math.min(196, 392 - lebar);
   const teks = balon
-    ? `<g class="balon"><path d="M${x + 14} 34l-14 20 32-16z" fill="#fff"/><rect x="${x}" y="4" width="${lebar}" height="36" rx="16" fill="#fff"/><text x="${x + lebar / 2}" y="29" font-size="20" font-weight="800" text-anchor="middle" fill="${T}">${balon}</text></g>`
+    ? `<path d="M${x + 14} 34l-14 20 32-16z" fill="#fff"/><rect x="${x}" y="4" width="${lebar}" height="36" rx="16" fill="#fff"/><text x="${x + lebar / 2}" y="29" font-size="20" font-weight="800" text-anchor="middle" fill="${T}">${balon}</text>`
     : '';
-  return `<svg class="gbr" viewBox="0 0 400 168" aria-hidden="true"><rect x="-900" y="-300" width="2200" height="800" fill="${LATAR[id[0]] ?? '#ffe08a'}"/><g class="tokoh">${KIRI[kiri]()}</g><g transform="translate(296 ${balon ? 100 : 90}) scale(${balon ? 0.9 : 1.02})"><g class="benda">${BENDA[kanan]()}</g></g>${teks}</svg>`;
+  // tiap bagian yang bergerak punya svg sendiri, supaya digeser kartu grafis dan tidak dilukis ulang tiap bingkai
+  const lembar = (kelas: string, isi: string) => `<svg class="${kelas}" viewBox="0 0 400 168">${isi}</svg>`;
+  return `<div class="gbr" aria-hidden="true">${lembar('latar', `<rect x="-900" y="-300" width="2200" height="800" fill="${LATAR[id[0]] ?? '#ffe08a'}"/>`)}${lembar('tokoh', KIRI[kiri]())}${lembar('benda', `<g transform="translate(296 ${balon ? 100 : 90}) scale(${balon ? 0.9 : 1.02})">${BENDA[kanan]()}</g>`)}${teks && lembar('balon', teks)}</div>`;
 }

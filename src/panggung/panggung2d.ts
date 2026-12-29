@@ -21,11 +21,13 @@ export function buatPanggung2D(wadah: HTMLElement, g: Gerak): Panggung {
     const kini = a + b + c + kelas + g.mode; if (kini === akhir) return; akhir = kini;
     d.classList.toggle('sendiri', g.mode === 'awal'); lapis.style.transform = a; momo.style.transform = b; badan.style.transform = c; badan.className = kelas;
   };
+  // kedipan lewat pewaktu, bukan animasi tanpa henti: di antara dua kedipan tidak ada yang perlu dilukis ulang
+  const kedip = g.tanpaGerak ? 0 : window.setInterval(() => { if (d.classList.contains('jeda')) return; d.classList.add('kedip'); setTimeout(() => d.classList.remove('kedip'), 130); }, 4000);
   const P: Panggung = {
     label(t: Tempat) { const [x, y] = letak(t, g.u), s = skala(g.kam.d, g.u); return { x: g.kam.fx * g.u.w + (x - g.kam.x) * s, y: g.kam.fy * g.u.h - (y - 1.5 - g.kam.y) * s }; },
     ukur() { d.querySelectorAll<HTMLElement>('.pulau2d').forEach((e) => { const [x, y] = letak(e.dataset.t as Tempat, g.u); e.style.left = x * U + 'px'; e.style.top = -y * U + 'px'; }); akhir = ''; gambar(); },
     jeda(v) { d.classList.toggle('jeda', v); },
-    buang() { gsap.ticker.remove(gambar); d.remove(); }
+    buang() { clearInterval(kedip); gsap.ticker.remove(gambar); d.remove(); }
   };
   P.ukur(); gsap.ticker.add(gambar);
   return P;

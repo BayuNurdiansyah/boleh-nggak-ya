@@ -67,14 +67,27 @@ export async function buatPanggung3D(wadah: HTMLElement, g: Gerak, indah: boolea
     K.position.set(k.x, k.y + k.naik, k.z + k.d); K.lookAt(k.x, k.y, k.z);
     K.setViewOffset(w, h, (0.5 - k.fx) * w, (0.5 - k.fy) * h, w, h); K.updateMatrixWorld();
   }
-  /** Terus memantau kelancaran. Kalau tersendat, ketajaman dikurangi sedikit demi sedikit tanpa menyusun ulang dunia. true: panggung diganti. */
+  /**
+   * Terus memantau kelancaran. Kalau tersendat, ketajaman dikurangi sedikit demi sedikit tanpa menyusun ulang dunia.
+   * Kalau sampai batas terendah tidak ada bedanya, penyebabnya bukan kartu grafis (misalnya program lain sedang sibuk),
+   * jadi ketajaman dikembalikan. true: panggung diganti ke tingkat di bawahnya.
+   */
+  const TERENDAH = indah ? 0.75 : 0.65; let semula = 0, bukanGrafis = false, lancar = 0, naik = 0;
+  const tajam = (n: number) => { skala = n; R.setPixelRatio(RASIO * n); R.setSize(g.u.w, g.u.h, false); };
   function nilai(): boolean {
     const tengah = [...waktuBingkai].sort((a, b) => a - b)[Math.floor(waktuBingkai.length / 2)];
-    if (tengah < 22) { lambat = 0; return false; }
+    if (tengah < 22) {
+      lambat = 0; semula = 0;
+      if (skala < 1 && naik < 2 && ++lancar >= 8) { lancar = 0; naik++; tajam(Math.min(1, skala + 0.25)); }
+      return false;
+    }
+    lancar = 0;
     if (++lambat < 2 && tengah < 60) return false;
     lambat = 0;
-    if (skala > (indah ? 0.75 : 0.65) && tengah < 60) { skala -= RASIO * skala > 1.01 ? 0.25 : 0.15; R.setPixelRatio(RASIO * skala); R.setSize(g.u.w, g.u.h, false); return false; }
-    if (indah || tengah > 38) { terlaluBerat(); return true; }
+    if (skala > TERENDAH && !bukanGrafis) { semula ||= tengah; tajam(skala - (RASIO * skala > 1.01 ? 0.25 : 0.15)); return false; }
+    if (indah) { terlaluBerat(); return true; }
+    if (semula && tengah > semula * 0.8 && !bukanGrafis) { bukanGrafis = true; tajam(1); return false; }
+    if (tengah > (bukanGrafis ? 90 : 38)) { terlaluBerat(); return true; }
     return false;
   }
   function bingkai(kini: number): void {

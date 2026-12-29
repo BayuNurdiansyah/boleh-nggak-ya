@@ -62,11 +62,11 @@ Salin `src/bahasa/en.ts`, terjemahkan isinya, lalu daftarkan di `src/bahasa/inde
 
 | Tingkat | Dipakai saat | Isi |
 |---|---|---|
-| 3D penuh | laptop, komputer, dan HP baru | bayangan, bulu 22 lapis, 2.600 helai rumput per pulau, permukaan bertekstur |
-| 3D ringan | HP dan tablet lama | tanpa bayangan langsung, bulu 9 lapis, rumput lebih jarang, turun ke 30 bingkai per detik kalau perlu |
+| 3D penuh | kartu grafis yang kuat (NVIDIA, Radeon RX, Apple, Adreno seri 7 ke atas) | bayangan, bulu 18 lapis, 2.200 helai rumput per pulau, permukaan bertekstur |
+| 3D ringan | laptop dengan grafis bawaan prosesor dan kebanyakan HP | tanpa bayangan langsung, bulu 11 lapis, 620 helai rumput per pulau |
 | 2D | tanpa WebGL, RAM 1 GB, atau mode hemat data | SVG dan CSS |
 
-Pemilihannya otomatis. Kalau perangkat ternyata tersendat, ketajamannya dikurangi dulu, lalu tampilan turun satu tingkat sendiri dan diingat selama seminggu. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.
+Pemilihannya otomatis. Kalau perangkat ternyata tersendat, ketajamannya dikurangi dulu, lalu tampilan turun satu tingkat sendiri dan diingat selama seminggu. Kalau mengurangi ketajaman tidak ada pengaruhnya, berarti yang sibuk bukan kartu grafis, jadi tampilannya dikembalikan. Orang tua bisa memilih manual di halaman *Orang tua > Pengaturan*.
 
 ## Versi baru setelah deploy
 
