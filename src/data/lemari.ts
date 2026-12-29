@@ -3,9 +3,9 @@ export type Jenis = 'topi' | 'baju' | 'kacamata';
 export const BARANG = {
   caping: { jenis: 'topi', butuh: 1 },
   kaus: { jenis: 'baju', butuh: 2 },
-  blangkon: { jenis: 'topi', butuh: 3 },
+  koboi: { jenis: 'topi', butuh: 3 },
   bulat: { jenis: 'kacamata', butuh: 4 },
-  lurik: { jenis: 'baju', butuh: 6 },
+  kotak: { jenis: 'baju', butuh: 6 },
   hitam: { jenis: 'kacamata', butuh: 8 },
   jubah: { jenis: 'baju', butuh: 10 },
   wisuda: { jenis: 'topi', butuh: 12 },

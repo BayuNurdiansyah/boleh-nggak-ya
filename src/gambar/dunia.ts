@@ -28,7 +28,7 @@ export const MOMO_SVG = `<svg viewBox="0 0 200 224" aria-hidden="true">
 ${lapisBarang('jubah')}<g fill="none" stroke-linecap="round" stroke-width="19"><path d="M146 196c48 8 52-36 38-66" stroke="${O}"/><path d="M187 148q0-9-4-18" stroke="${P}"/><path d="M176 189l6 9M187 168l10 4" stroke="${B}" stroke-width="6"/></g>
 ${cermin(`<ellipse cx="74" cy="211" rx="23" ry="12" fill="${P}"/><path d="M68 205v8M80 205v8" stroke="#d9b79a" stroke-width="3" stroke-linecap="round"/>`)}
 <path d="M100 118c42 0 58 36 58 64 0 24-22 33-58 33s-58-9-58-33c0-28 16-64 58-64z" fill="${O}"/>${cermin(`<path d="M44 168q9-3 16 2M42 184q10-3 17 2M50 200q8-3 14 1" stroke="${B}" stroke-width="6" stroke-linecap="round" fill="none"/>`)}<ellipse class="pr" cx="100" cy="174" rx="33" ry="38" fill="${P}"/>
-${lapisBarang('kaus', 'lurik')}
+${lapisBarang('kaus', 'kotak')}
 ${['l1', 'l2'].map((k, i) => `<g class="ln ${k}"><g${i ? ' transform="matrix(-1 0 0 1 200 0)"' : ''} fill="none" stroke-linecap="round" stroke-width="20"><path d="M54 144Q36 156 37 176" stroke="${O}"/><path d="M37 172v5" stroke="${P}" stroke-width="22"/><path d="M38 152l12 8" stroke="${B}" stroke-width="5"/></g></g>`).join('')}
 <g class="td">${cermin(`<path d="M34 72C28 44 30 20 36 8q4-5 9-1 20 14 38 30z" fill="${O}"/><path d="M42 54c-3-14-3-24 0-34q14 8 24 18z" fill="#f3a99c"/>`)}</g>
 <path d="M100 26c48 0 76 26 76 60 0 32-32 51-76 51S24 118 24 86c0-34 28-60 76-60z" fill="${O}"/>
@@ -38,4 +38,4 @@ ${['l1', 'l2'].map((k, i) => `<g class="ln ${k}"><g${i ? ' transform="matrix(-1 
 ${lapisBarang('bulat', 'hitam')}
 <path class="m tanya" d="M100 107v5q-7 9-14 2M100 112q7 9 14 2" stroke="#4a1f18" stroke-width="3.5" fill="none" stroke-linecap="round"/><g class="m senang"><path d="M82 112q9 4 18-1 9 5 18 1-2 22-18 22t-18-22z" fill="#4a1f18"/><path d="M90 127q10-7 20 0-4 6-10 6t-10-6z" fill="#f07a80"/></g>
 <g class="m sedih"><path d="M88 121q12-11 24 0" stroke="#4a1f18" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M50 60l22-7M150 60l-22-7" stroke="${B}" stroke-width="6" stroke-linecap="round"/><path class="air" d="M54 100q-7 11 0 14 7-3 0-14z" fill="#6cc8f2"/></g>
-${lapisBarang('caping', 'blangkon', 'wisuda', 'mahkota')}</svg>`;
+${lapisBarang('caping', 'koboi', 'wisuda', 'mahkota')}</svg>`;

@@ -19,7 +19,7 @@ export const en: Kamus = {
     orangtua: 'Parents', kePeta: 'Back to the map', suara: (n) => `Turn sound effects ${n ? 'off' : 'on'}`,
     bintang: (n, m) => `${n} of ${m} stars`, nyawa: (n, m) => `${n} of ${m} lives`, soal: (n, m) => `Question ${n} of ${m}`
   },
-  peta: { pilih: 'Pick an island', terkunci: 'Locked', pesanKunci: 'Finish the other four islands first!', lemari: 'Dress up Momo' },
+  peta: { pilih: 'Pick an island', terkunci: 'Locked', pesanKunci: 'Finish the other four islands first!', lemari: 'Momo\'s Closet' },
   pulau: {
     teman: { nama: 'Friend Island', aturan: 'Someone you just met online is still a stranger.' },
     rahasia: { nama: 'Secret Island', aturan: 'Passwords, addresses, schools, and photos are private.' },
@@ -41,7 +41,7 @@ export const en: Kamus = {
   },
   lemari: {
     judul: "Momo's Closet", ajakan: 'Collect stars to unlock new clothes and hats.', butuh: (n) => `${n} star${n === 1 ? '' : 's'}`, kurang: (n) => `Collect ${n} more star${n === 1 ? '' : 's'}!`, selesai: 'Done',
-    barang: { caping: 'Farmer hat', blangkon: 'Blangkon', wisuda: 'Graduation cap', mahkota: 'Crown', kaus: 'Striped shirt', lurik: 'Lurik shirt', jubah: 'Hero cape', bulat: 'Round glasses', hitam: 'Sunglasses' }
+    barang: { caping: 'Farmer hat', koboi: 'Cowboy hat', wisuda: 'Graduation cap', mahkota: 'Crown', kaus: 'Striped shirt', kotak: 'Checkered shirt', jubah: 'Hero cape', bulat: 'Round glasses', hitam: 'Sunglasses' }
   },
   kelas: {
     judul: 'Class Mode', ajakan: "Show this on a projector. The class discusses, then the teacher taps each team's choice.",

@@ -28,8 +28,8 @@ export class Busana {
       const g = k(0, PINGGANG); zat(bentuk(kain(0.05), warna, 0, 0, 0, g), zBadan);
       return [g, ...lengan.map((l) => { const s = bagianBergerak(l); zat(bentuk(new CylinderGeometry(0.235, 0.262, 0.44, 24, 6, true), warna, 0, -0.14, 0, s), zLengan); zat(bentuk(new SphereGeometry(0.235, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), warna, 0, 0.075, 0, s), zLengan); return s; })];
     };
-    const kaus = baju(0xc52a2a, ZAT.kaus, ZAT.kaus), surjan = baju(0x5a3a22, ZAT.lurik, ZAT.lurikLengan);
-    for (let i = 0; i < 4; i++) { const y = 0.32 - i * 0.24, q = bentukBadan(new Vector3(0, y, Math.sqrt(1 - y * y)), 0.06); zat(bola(1, 0xe0b04a, 0, q.y, q.z, surjan[0]), ZAT.logam).scale.set(0.042, 0.042, 0.022); }
+    const kaus = baju(0xc52a2a, ZAT.kaus, ZAT.kaus), kemeja = baju(0x2f6fd6, ZAT.kotak, ZAT.kotakLengan);
+    for (let i = 0; i < 4; i++) { const y = 0.32 - i * 0.24, q = bentukBadan(new Vector3(0, y, Math.sqrt(1 - y * y)), 0.06); zat(bola(1, 0xffffff, 0, q.y, q.z, kemeja[0]), ZAT.kilap).scale.set(0.042, 0.042, 0.022); }
 
     const jubah = (this.jubah = k(0, 1.5, 0)); zat(bentuk(kainJubah(), 0xc22420, 0, 0, 0, jubah), ZAT.kain);
     // tali jubah melingkari leher, diikat di bawah dagu
@@ -37,8 +37,13 @@ export class Busana {
     zat(bentuk(new TubeGeometry(lingkar, 30, 0.035, 8), 0xc22420, 0, 0, 0, tali), ZAT.kain); zat(bola(1, 0xf0b92e, 0, -0.03, 0.75, tali), ZAT.logam).scale.set(0.1, 0.1, 0.045);
 
     const caping = h(0, 0.62, -0.04); zat(bentuk(new ConeGeometry(1.2, 0.66, 48, 8, true), 0xd9b066, 0, 0.2, 0, caping), ZAT.anyaman); zat(bentuk(new TorusGeometry(1.19, 0.022, 6, 48), 0x9a6c34, 0, -0.125, 0, caping), ZAT.kayu).rotation.x = Math.PI / 2; zat(bola(0.05, 0x8a5a2a, 0, 0.53, 0, caping), ZAT.kayu);
-    const blangkon = h(0, 0.37, -0.02); zat(bentuk(new SphereGeometry(0.62, 48, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), 0x4a2a18, 0, 0, 0, blangkon), ZAT.batik).scale.set(1.5, 0.86, 1.36);
-    zat(bentuk(new TorusGeometry(0.62, 0.05, 10, 44), 0x2b170d, 0, 0.015, 0, blangkon), ZAT.kain).rotation.x = Math.PI / 2; blangkon.children[1].scale.set(1.5, 1.36, 1); zat(bola(0.18, 0x3a2012, 0, 0.12, -0.9, blangkon, true), ZAT.kain);
+    // topi koboi: pinggiran melengkung naik di samping, puncaknya berlekuk
+    const koboi = h(0, 0.765, -0.02); koboi.rotation.x = 0.1;
+    zat(bentuk(jala(48, 8, (u, v) => { const a = u * Math.PI * 2, r = 0.42 + v * 0.5, x = Math.sin(a) * r, z = Math.cos(a) * r; return [x * 1.12, 0.24 * v ** 3 * Math.abs(Math.sin(a)) ** 3 - 0.2 * v * Math.abs(Math.cos(a)) ** 1.5, z]; }), 0xa9682f, 0, 0, 0, koboi), ZAT.beludru);
+    zat(bentuk(jala(48, 14, (u, v) => { const a = u * Math.PI * 2, w = Math.min(1, v / 0.65), t = Math.max(0, (v - 0.65) / 0.35), r = (0.47 - 0.07 * w) * Math.cos(t * Math.PI / 2), x = Math.sin(a) * r, z = Math.cos(a) * r; return [x * 1.02, 0.46 * w + 0.1 * Math.sin(t * Math.PI / 2) - 0.17 * t * Math.exp(-((x / 0.13) ** 2)), z]; }), 0xa9682f, 0, 0, 0, koboi), ZAT.beludru);
+    const bibir = new CatmullRomCurve3(Array.from({ length: 32 }, (_, i) => { const a = (i / 32) * Math.PI * 2; return new Vector3(Math.sin(a) * 1.03, 0.24 * Math.abs(Math.sin(a)) ** 3 - 0.2 * Math.abs(Math.cos(a)) ** 1.5, Math.cos(a) * 0.92); }), true);
+    zat(bentuk(new TubeGeometry(bibir, 64, 0.026, 6, true), 0x8a5222, 0, 0, 0, koboi), ZAT.beludru);
+    zat(bentuk(new CylinderGeometry(0.462, 0.482, 0.1, 40, 1, true), 0xc22420, 0, 0.07, 0, koboi), ZAT.kain);
     const wisuda = h(0, 0.58, -0.05); zat(tabung(0.42, 0.3, 0x18203c, 0, 0.09, 0, wisuda), ZAT.kain); const papan = zat(kotak(1.18, 0.05, 1.18, 0x1c2648, 0, 0.27, 0, wisuda), ZAT.kain); papan.rotation.y = Math.PI / 4; zat(bola(0.05, 0xf0b92e, 0, 0.31, 0, wisuda), ZAT.kilap);
     zat(kotak(0.62, 0.022, 0.022, 0xf0b92e, 0.3, 0.305, 0.08, wisuda), ZAT.kain).rotation.y = -0.27; zat(kotak(0.026, 0.26, 0.026, 0xf0b92e, 0.6, 0.18, 0.165, wisuda), ZAT.kain); zat(kerucut(0.06, 0.18, 0xf0b92e, 0.6, 0.02, 0.165, wisuda), ZAT.kain);
     const mahkota = h(0, 0.68, -0.05); zat(bentuk(new CylinderGeometry(0.36, 0.33, 0.2, 36, 1, true), 0xf5bd2c, 0, 0.07, 0, mahkota), ZAT.logam);
@@ -51,7 +56,7 @@ export class Busana {
       zat(bola(1, 0x10151f, s * 0.36, 0, 0.0, hitam, true), ZAT.kaca).scale.set(0.315, 0.26, 0.05); zat(bentuk(new TorusGeometry(0.3, 0.026, 10, 40), 0x0c0f16, s * 0.36, 0, 0, hitam), ZAT.kilap).scale.set(1.03, 0.86, 1); zat(kotak(0.24, 0.05, 0.035, 0x0c0f16, s * 0.71, 0.08, -0.1, hitam), ZAT.kilap).rotation.y = s * 1.2;
     }
     zat(kotak(0.16, 0.035, 0.035, 0x3a2418, 0, 0.05, 0.02, bulat), ZAT.kilap); zat(kotak(0.16, 0.05, 0.035, 0x0c0f16, 0, 0.09, 0.02, hitam), ZAT.kilap);
-    this.barang = { kaus, lurik: surjan, jubah: [jubah, tali], caping: [caping], blangkon: [blangkon], wisuda: [wisuda], mahkota: [mahkota], bulat: [bulat], hitam: [hitam] };
+    this.barang = { kaus, kotak: kemeja, jubah: [jubah, tali], caping: [caping], koboi: [koboi], wisuda: [wisuda], mahkota: [mahkota], bulat: [bulat], hitam: [hitam] };
   }
 
   /** Dipanggil setelah semua bentuk dipanggang. Kain tipis perlu terlihat dari dua sisi. */

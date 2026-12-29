@@ -21,7 +21,7 @@ export const id = {
     orangtua: 'Orang tua', kePeta: 'Kembali ke peta', suara: (n: boolean) => `${n ? 'Matikan' : 'Nyalakan'} efek suara`,
     bintang: (n: number, m: number) => `${n} dari ${m} bintang`, nyawa: (n: number, m: number) => `Nyawa ${n} dari ${m}`, soal: (n: number, m: number) => `Soal ${n} dari ${m}`
   },
-  peta: { pilih: 'Pilih pulau', terkunci: 'Terkunci', pesanKunci: 'Selesaikan empat pulau lain dulu, ya!', lemari: 'Dandani Momo' },
+  peta: { pilih: 'Pilih pulau', terkunci: 'Terkunci', pesanKunci: 'Selesaikan empat pulau lain dulu, ya!', lemari: 'Lemari Momo' },
   pulau: {
     teman: { nama: 'Pulau Teman', aturan: 'Orang yang baru dikenal di internet tetap orang asing.' },
     rahasia: { nama: 'Pulau Rahasia', aturan: 'Password, alamat, sekolah, dan foto itu rahasia.' },
@@ -44,8 +44,8 @@ export const id = {
   lemari: {
     judul: 'Lemari Momo', ajakan: 'Kumpulkan bintang untuk membuka baju dan topi baru.', butuh: (n: number) => `${n} bintang`, kurang: (n: number) => `Kumpulkan ${n} bintang lagi, ya!`, selesai: 'Selesai',
     barang: {
-      caping: 'Caping', blangkon: 'Blangkon', wisuda: 'Topi wisuda', mahkota: 'Mahkota',
-      kaus: 'Kaus garis', lurik: 'Surjan lurik', jubah: 'Jubah pahlawan', bulat: 'Kacamata bulat', hitam: 'Kacamata hitam'
+      caping: 'Topi petani', koboi: 'Topi koboi', wisuda: 'Topi wisuda', mahkota: 'Mahkota',
+      kaus: 'Kaus garis', kotak: 'Kemeja kotak', jubah: 'Jubah pahlawan', bulat: 'Kacamata bulat', hitam: 'Kacamata hitam'
     } as Record<IdBarang, string>
   },
   kelas: {

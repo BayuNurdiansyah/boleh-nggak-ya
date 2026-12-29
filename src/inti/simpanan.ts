@@ -30,6 +30,8 @@ export const KEMAJUAN_AWAL: Kemajuan = {
 
 const KUNCI = 'boleh-nggak-ya';
 const GRAFIS: Grafis[] = ['auto', 'indah', 'ringan', '2d'];
+/** Barang yang diganti sejak v1.4.3, supaya yang sedang memakainya tidak kehilangan */
+const GANTI_NAMA: Record<string, string> = { blangkon: 'koboi', lurik: 'kotak' };
 const objek = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
 const angka = (v: unknown, maks: number): number => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(maks, Math.round(v))) : 0);
 
@@ -49,7 +51,7 @@ export function rapikan(mentah: unknown): Kemajuan {
   k.bunyi = d.bunyi !== false;
   if (GRAFIS.includes(d.grafis as Grafis)) k.grafis = d.grafis as Grafis;
   if (adaBahasa(d.bahasa)) k.bahasa = d.bahasa;
-  for (const [j, b] of Object.entries(objek(d.dandanan))) if (adaBarang(b) && BARANG[b].jenis === j) k.dandanan[j as Jenis] = b;
+  for (const [j, lama] of Object.entries(objek(d.dandanan))) { const b = GANTI_NAMA[String(lama)] ?? lama; if (adaBarang(b) && BARANG[b].jenis === j) k.dandanan[j as Jenis] = b; }
   return k;
 }
 

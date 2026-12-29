@@ -2,7 +2,7 @@
 import { BackSide, BufferAttribute, Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, PMREMGenerator, RepeatWrapping, RGBAFormat, Scene, SphereGeometry, type Texture, type WebGLRenderer } from 'three';
 import { hash } from './adonan';
 
-export const ZAT = { polos: 0, tanah: 1, batu: 2, kayu: 3, daun: 4, logam: 5, plester: 6, genteng: 7, bata: 8, bataBulat: 9, kain: 10, kilap: 11, kaca: 12, lurik: 13, lurikLengan: 14, kaus: 15, batik: 16, anyaman: 17, beludru: 18 } as const;
+export const ZAT = { polos: 0, tanah: 1, batu: 2, kayu: 3, daun: 4, logam: 5, plester: 6, genteng: 7, bata: 8, bataBulat: 9, kain: 10, kilap: 11, kaca: 12, kotak: 13, kotakLengan: 14, kaus: 15, anyaman: 17, beludru: 18 } as const;
 
 /** Tekstur derau yang bisa diulang tanpa sambungan */
 export function buatDerau(n = 128): DataTexture {
@@ -65,9 +65,8 @@ export function buatBahan(derau: Texture, waktu: { value: number }, indah: boole
         else if (z == 18) { c *= 0.86 + b.g * 0.28; gRata = 1.0; t = b.g * 0.7; }
         else if (z >= 10) {
           float s = atan(p.x, p.z / 0.92), w = sin(p.y * 260.0) * sin(s * 230.0) * 0.5 + 0.5; gRata = 0.92; t = b.g * 0.5 + w * 0.12;
-          if (z == 13 || z == 14) { float k = s * (z == 13 ? 9.0 : 2.6), f = fract(k); c = vec3(0.055, 0.024, 0.012); c = mix(c, vec3(0.17, 0.075, 0.03), step(0.32, f) * step(f, 0.78)); c = mix(c, vec3(0.72, 0.53, 0.26), step(0.5, f) * step(f, 0.565) + step(0.9, f) * step(f, 0.94)); }
+          if (z == 13 || z == 14) { vec2 q = step(0.5, fract(vec2(s * (z == 13 ? 4.4563 : 1.2732), p.y * 4.8))); c = mix(vec3(0.86, 0.9, 0.97), vec3(0.02, 0.12, 0.45), (q.x + q.y) * 0.5); }
           else if (z == 15) { float f = fract(p.y / 0.3 + 0.12); c = mix(vec3(0.72, 0.035, 0.04), vec3(0.93, 0.9, 0.85), smoothstep(0.5, 0.52, f) * (1.0 - smoothstep(0.96, 0.98, f))); }
-          else if (z == 16) { vec2 q = vec2(s * 3.82, acos(clamp(normalize(p).y, -1.0, 1.0)) * 4.6), f = fract(q) - 0.5; vec2 e = vec2(abs(f.x) + abs(f.y), abs(f.x) - abs(f.y)); float k = smoothstep(0.34, 0.30, length(vec2(e.x - 0.40, e.y) * vec2(1.0, 2.0))); float ti = smoothstep(0.07, 0.05, length(f)) + smoothstep(0.05, 0.03, abs(length(vec2(e.x - 0.40, e.y) * vec2(1.0, 2.0)) - 0.17)); c = mix(vec3(0.06, 0.02, 0.01), vec3(0.62, 0.36, 0.10), k); c = mix(c, vec3(0.06, 0.02, 0.01), min(1.0, ti) * k); }
           else if (z == 17) { float r = length(p.xz), u = fract(s * 9.55), v = fract(r * 11.0 + step(0.5, u) * 0.5); c *= 0.62 + 0.5 * sin(v * 3.1416) + (b.g - 0.5) * 0.3; t = sin(v * 3.1416) * 1.2; }
           c *= 0.9 + b.g * 0.2;
         }

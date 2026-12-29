@@ -5,7 +5,7 @@ Game edukasi web untuk anak SD. Anak membantu Momo, si kucing oren, memilih mana
 - 5 pulau, 42 soal bergambar, suara pembaca, sertifikat, dan halaman orang tua
 - **Dua bahasa:** Indonesia dan Inggris
 - **Mode Kelas:** dimainkan bersama lewat proyektor, satu kelas atau 2 sampai 4 tim, dengan hitung mundur dan pertanyaan diskusi
-- **Lemari Momo:** 9 topi, baju, dan kacamata yang terbuka dengan bintang, termasuk blangkon dan surjan lurik. Tidak ada yang dibeli
+- **Lemari Momo:** 9 topi, baju, dan kacamata yang terbuka dengan bintang, dari topi petani sampai mahkota. Tidak ada yang dibeli
 - Tanpa akun, tanpa iklan, tanpa server. Kemajuan hanya tersimpan di perangkat anak
 - Bisa dipasang di layar utama dan dimainkan tanpa internet setelah dibuka sekali
 

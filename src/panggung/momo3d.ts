@@ -161,7 +161,7 @@ export class Momo {
     this.air.forEach((a, i) => { a.visible = b.sedih > 0.6; a.position.y = -0.2 - ((t * 0.8 + i * 0.5) % 1) * 0.5; });
     const aktif = s === 'sapa' ? 'senang' : s;
     for (const [k, m] of Object.entries(this.mulut) as [string, Object3D][]) m.visible = k === aktif;
-    const pakai = g.dipakai, kunci = pakai.join(); if (kunci !== this.dipakai) { this.dipakai = kunci; this.busana.pakai(pakai); this.U.uBaju.value = pakai.includes('kaus') || pakai.includes('lurik') ? 1 : 0; this.telinga.forEach((e) => { e.visible = !pakai.includes('caping'); }); }
+    const pakai = g.dipakai, kunci = pakai.join(); if (kunci !== this.dipakai) { this.dipakai = kunci; this.busana.pakai(pakai); this.U.uBaju.value = pakai.includes('kaus') || pakai.includes('kotak') ? 1 : 0; this.telinga.forEach((e) => { e.visible = !pakai.includes('caping'); }); }
     this.busana.jubah.rotation.x = -0.05 + ayun(1.7) * 0.03 - jepit(vy * 0.05, -0.5, 0.35) + ayun(5) * 0.05 * b.senang;
   }
 }

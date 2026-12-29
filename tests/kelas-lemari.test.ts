@@ -31,9 +31,10 @@ describe('mode kelas', () => {
 
 describe('lemari Momo', () => {
   it('semua barang bisa didapat dengan bintang yang ada', () => { for (const b of SEMUA_BARANG) { expect(BARANG[b].butuh).toBeGreaterThan(0); expect(terbukaBarang(b, BINTANG_MAKS)).toBe(true); } });
-  it('memberi tahu barang yang baru terbuka', () => { expect(barangBaru(0, 3)).toEqual(['caping', 'kaus', 'blangkon']); expect(barangBaru(3, 3)).toEqual([]); });
+  it('memberi tahu barang yang baru terbuka', () => { expect(barangBaru(0, 3)).toEqual(['caping', 'kaus', 'koboi']); expect(barangBaru(3, 3)).toEqual([]); });
   it('satu barang per jenis, dan pencet lagi untuk melepas', () => {
-    const d = gantiDandanan(gantiDandanan({ topi: 'caping' }, 'blangkon'), 'lurik'); expect(d).toEqual({ topi: 'blangkon', baju: 'lurik' }); expect(gantiDandanan(d, 'lurik')).toEqual({ topi: 'blangkon' });
+    const d = gantiDandanan(gantiDandanan({ topi: 'caping' }, 'koboi'), 'kotak'); expect(d).toEqual({ topi: 'koboi', baju: 'kotak' }); expect(gantiDandanan(d, 'kotak')).toEqual({ topi: 'koboi' });
   });
-  it('data lemari yang rusak dibuang', () => { expect(rapikan({ dandanan: { topi: 'lurik', baju: 'kaus', x: 'caping' }, bahasa: 'xx' })).toMatchObject({ dandanan: { baju: 'kaus' }, bahasa: 'id' }); });
+  it('data lemari yang rusak dibuang', () => { expect(rapikan({ dandanan: { topi: 'kotak', baju: 'kaus', x: 'caping' }, bahasa: 'xx' })).toMatchObject({ dandanan: { baju: 'kaus' }, bahasa: 'id' }); });
+  it('blangkon dan lurik dari versi lama berganti ke barang penggantinya', () => { expect(rapikan({ dandanan: { topi: 'blangkon', baju: 'lurik' } }).dandanan).toEqual({ topi: 'koboi', baju: 'kotak' }); });
 });
